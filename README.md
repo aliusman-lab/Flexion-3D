@@ -2,83 +2,89 @@
 
 **AI-Powered Touchless 3D Neuro-Rehabilitation & Physiotherapy Suite**
 
-**FLEXION 3D** is a browser-based Human-Computer Interaction (HCI) and digital healthcare platform that transforms physical therapy into an interactive, gamified 3D experience. Using only a standard webcam or smartphone camera—with zero wearables or paid hardware—it tracks joint movements in real time, maps them onto 3D exercises, and generates clinical Range of Motion (ROM) reports.
+FLEXION 3D is a browser-native Human-Computer Interaction (HCI) and physiotherapy web application that turns a standard webcam into a touchless 3D cervical mobility trainer. Using Google MediaPipe facial landmark tracking, One Euro adaptive smoothing, and a React Three Fiber 3D flight corridor (**Horizon Glider**), patients perform guided neck exercises and review post-session Range of Motion (ROM) analytics with zero external hardware.
 
 ---
 
-## Core Rehabilitation Modules
+## Key Features
 
-1. **Hand & Wrist Rehabilitation**
-   - **Focus:** Post-stroke recovery, arthritis, fracture stiffness, and Carpal Tunnel Syndrome.
-   - **Tracking:** 21-point 3D hand landmarks (finger pinch/grip and wrist flexion, extension, and tilt).
-   - **3D Exercise:** A real-time **3D Digital Hand Twin** mirrors the patient's movements to capture floating 3D therapy orbs and balance spheres.
-
-2. **Neck & Cervical Mobility**
-   - **Focus:** Cervical spondylosis, chronic neck stiffness, and desk posture strain.
-   - **Tracking:** 468-point facial landmarks (head pitch, yaw, and roll angles).
-   - **3D Exercise:** Patients steer a **3D Horizon Glider** through spatial rings using smooth head movements, backed by real-time unsafe-angle alerts.
-
-3. **Upper-Limb (Elbow & Shoulder)**
-   - **Focus:** Frozen shoulder, rotator cuff recovery, and post-surgical arm mobility.
-   - **Tracking:** 33-point full-body pose landmarks (shoulder elevation, abduction, and elbow flexion).
-   - **3D Exercise:** Patients raise and extend their arms in 3D space to reach and activate illuminated target nodes.
-
----
-
-## Key Features & HCI Design
-
-- **Zero Hardware & 100% Free:** Runs directly on desktop and mobile web browsers using open-source AI vision models.
-- **Natural User Interface (NUI):** Completely touchless interaction designed for patients with restricted grip or motor pain.
-- **Clinical UI Theme:** Built with a high-contrast **White, Black, and Medical Teal (`#0D9488`)** palette to reduce cognitive load and highlight safe recovery zones.
-- **Automated ROM Analytics:** Tracks min/max joint angles in degrees, repetition counts, and session-over-session progress.
+- **Touchless Natural User Interface (NUI):** Operated completely hands-free via real-time head pitch, yaw, and roll tracking.
+- **468-Point MediaPipe Face Tracking:** Extracts 3D facial transformation matrices locally in the browser (GPU delegate with automatic CPU fallback) and filters jitter with a One Euro Filter.
+- **Neutral Posture Calibration:** Zeroes baseline angles before exercise and tracks session Min/Max ROM across all three cervical axes.
+- **3D Horizon Glider Game:** Steer a low-poly glider through spatial target rings across three difficulty corridors:
+  - **Easy** (`±20°`, 60s)
+  - **Medium** (`±40°`, 75s)
+  - **Full ROM** (`±60°`, 90s)
+- **Clinical Safety Interlocks:** Full-screen red alert (`Move slowly - unsafe angle`) when `|yaw| > 70°`, `|pitch| > 50°`, or `|roll| > 45°`, pausing ring spawning until posture returns to safe range.
+- **Repetition & Consistency Analytics:** Hysteresis-based rep counting (`Left` / `Right` / `Total`), rep duration standard deviation consistency rating, ~10Hz time-series Recharts line chart, and print-ready PDF export (`window.print()`).
+- **Local Session History:** Saves sessions to `localStorage` with longitudinal Max ROM progress charts.
+- **Debug Mode & Demo Mode (`?demo=1`):** Mouse-driven angle simulation when no webcam is available (`X → Yaw`, `Y → Pitch`, `Shift + X → Roll`) plus `?demo=1` URL parameter to pre-fill 3 improving sample sessions and unlock the QA telemetry panel.
 
 ---
 
 ## Tech Stack
 
-- **Frontend:** React.js (Vite) + Tailwind CSS
-- **3D Graphics & Animations:** Three.js (React Three Fiber) + GSAP
-- **AI & Computer Vision:** Google MediaPipe (`HandLandmarker`, `FaceLandmarker`, `PoseLandmarker`) + Python / OpenCV
-- **Database (Optional):** MongoDB Atlas (Free Tier) for saving patient progress
+- **Frontend:** React 19, Vite, Tailwind CSS v4
+- **3D Engine:** Three.js, React Three Fiber (`@react-three/fiber`), `@react-three/drei`
+- **Motion & Audio:** GSAP (scoped animations with `prefers-reduced-motion` support), WebAudio API
+- **Computer Vision:** Google MediaPipe (`@mediapipe/tasks-vision` — `FaceLandmarker`)
+- **Data Visualization:** Recharts
 
 ---
 
-## How It Works (User Flow)
+## How to Run Locally
 
-1. **Calibrate:** Open the web app on a laptop or phone, allow camera access, and complete a 3-second baseline posture check.
-2. **Select Module:** Choose _Hand & Wrist_, _Neck & Cervical_, or _Upper-Limb_ therapy.
-3. **Perform 3D Therapy:** Follow live 3D visual cues and real-time angle gauges to complete repetitions safely.
-4. **View Report:** Review achieved Range of Motion (ROM) in degrees, accuracy score, and repetition summary.
+1. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+
+2. **Add the MediaPipe Face Landmarker model:**
+   Download `face_landmarker.task` from Google MediaPipe Storage and place it at:
+   ```text
+   public/models/face_landmarker.task
+   ```
+   *(If you skip this step, the app also provides an online CDN fallback button on the calibration screen, or you can toggle **Debug mode** without a camera.)*
+
+3. **Start the development server:**
+   ```bash
+   npm run dev
+   ```
+   To launch with pre-populated demo sessions and the QA telemetry panel:
+   ```text
+   http://localhost:5173/?demo=1
+   ```
+
+4. **Build for production:**
+   ```bash
+   npm run build
+   ```
 
 ---
 
-## Quick Local Setup
+## Deploying on Vercel
 
-```bash
-# 1. Clone the repository
-git clone https://github.com/your-username/flexion-3d.git
-cd flexion-3d
+1. Push this repository to GitHub, GitLab, or Bitbucket.
+2. Import the project in **Vercel** (`New Project`).
+3. Keep the default Vite build settings:
+   - **Framework Preset:** Vite
+   - **Build Command:** `npm run build`
+   - **Output Directory:** `dist`
+4. Ensure `public/models/face_landmarker.task` is committed (or use the in-app CDN option) and deploy. HTTPS is automatically provided by Vercel, which browsers require for `getUserMedia` webcam access.
 
-# 2. Install frontend dependencies
-npm install
+---
 
-# 3. Start the development server (accessible on mobile via --host)
-npm run dev -- --host
-```
+## Known Limitations
 
-# React + Vite
+- **Not Clinical Grade:** Monocular 2D-to-3D webcam pose estimation provides approximate relative angles and is **not** a certified medical goniometer or medical diagnosis.
+- **Lighting & Framing Sensitivity:** Low ambient light, strong backlighting, or partial face occlusion degrades landmark stability.
+- **Single-Face Tracking:** Configured for `numFaces: 1`; multiple people in frame may cause detection focus shifts.
+- **Monocular Depth Error:** Distance variations (`< 35cm` or `> 90cm`) affect perspective projection accuracy.
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+---
 
-Currently, two official plugins are available:
+## Future Work
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- **Hand & Wrist Module:** 21-point 3D Digital Hand Twin for post-stroke pinch, grip, and wrist flexion/extension therapy.
+- **Shoulder & Elbow Module:** 33-point full-body pose tracking for frozen shoulder abduction and elbow extension reach targets.
+- **Backend & Clinician Dashboard:** Secure patient authentication, cloud session sync, physiotherapist remote prescription of ROM targets, and longitudinal compliance alerts.

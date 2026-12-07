@@ -1,5 +1,6 @@
 import { FaceLandmarker } from '@mediapipe/tasks-vision';
 import { useEffect, useRef } from 'react';
+import Loader from './Loader';
 
 function drawConnections(ctx, landmarks, connections, mapPoint, strokeStyle, lineWidth) {
   if (!connections?.length) return;
@@ -80,6 +81,7 @@ const CameraView = ({
   onRetryCamera,
   onRetryTracker,
   onUseCdnModel,
+  onSwitchDebug,
 }) => {
   const stageRef = useRef(null);
   const canvasRef = useRef(null);
@@ -319,13 +321,8 @@ const CameraView = ({
 
         {/* Model loading indicator */}
         {!hasCameraError && isTrackerLoading && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-ink/70 backdrop-blur-sm">
-            <div className="clinical-panel flex items-center gap-3 rounded-xl px-5 py-3.5">
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-teal-bright border-t-transparent" />
-              <span className="font-mono-tabular text-xs tracking-wider text-zinc-200 uppercase">
-                Initializing FaceLandmarker...
-              </span>
-            </div>
+          <div className="absolute inset-0 flex items-center justify-center bg-ink/75 p-4 backdrop-blur-sm">
+            <Loader message="Loading AI engine..." />
           </div>
         )}
 
@@ -346,13 +343,24 @@ const CameraView = ({
               <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-zinc-400">
                 {cameraError?.message}
               </p>
-              <button
-                type="button"
-                onClick={onRetryCamera}
-                className="ease-expo mt-5 min-h-[44px] cursor-pointer rounded-xl bg-teal px-5 text-sm font-semibold text-paper transition-colors duration-200 hover:bg-teal-bright focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-bright"
-              >
-                Retry Camera
-              </button>
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={onRetryCamera}
+                  className="ease-expo min-h-[44px] cursor-pointer rounded-xl bg-teal px-5 text-sm font-semibold text-paper transition-colors duration-200 hover:bg-teal-bright focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-bright"
+                >
+                  Retry Camera
+                </button>
+                {onSwitchDebug && (
+                  <button
+                    type="button"
+                    onClick={onSwitchDebug}
+                    className="ease-expo min-h-[44px] cursor-pointer rounded-xl border border-white/15 bg-white/5 px-4 text-sm font-medium text-zinc-200 transition-colors duration-200 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-bright"
+                  >
+                    Switch to Debug Mode
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         )}
@@ -390,6 +398,15 @@ const CameraView = ({
                 >
                   Recheck Local File
                 </button>
+                {onSwitchDebug && (
+                  <button
+                    type="button"
+                    onClick={onSwitchDebug}
+                    className="ease-expo min-h-[44px] cursor-pointer rounded-xl border border-white/12 bg-transparent px-4 text-sm font-medium text-zinc-300 transition-colors duration-200 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-bright"
+                  >
+                    Use Debug Mode
+                  </button>
+                )}
               </div>
             </div>
           </div>
