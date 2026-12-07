@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 import { useLayoutEffect, useRef, useState } from 'react';
 
-const STEPS = [
+const NECK_STEPS = [
   {
     number: '01',
     title: 'Sit 50cm from the camera',
@@ -18,12 +18,7 @@ const STEPS = [
           strokeWidth="1.75"
           strokeLinecap="round"
         />
-        <path
-          d="M28 18H32"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeDasharray="2 2"
-        />
+        <path d="M28 18H32" stroke="currentColor" strokeWidth="1.5" strokeDasharray="2 2" />
       </svg>
     ),
   },
@@ -67,12 +62,38 @@ const STEPS = [
   },
 ];
 
+const HAND_STEPS = [
+  {
+    number: '01',
+    title: 'Hold palm 50cm facing the camera',
+    detail:
+      'Keep your open palm facing the front camera so all 21 hand landmarks stay clearly inside the frame.',
+    icon: NECK_STEPS[0].icon,
+  },
+  {
+    number: '02',
+    title: 'Good front lighting, hand clearly visible',
+    detail:
+      'Use an uncluttered background and even front lighting so pinch and radial/ulnar tilt stay stable.',
+    icon: NECK_STEPS[1].icon,
+  },
+  {
+    number: '03',
+    title: 'Move slowly, stop if you feel pain',
+    detail:
+      'Pinch gently and tilt your wrist smoothly side-to-side without straining joints.',
+    icon: NECK_STEPS[2].icon,
+  },
+];
+
 /**
- * Pre-calibration patient safety & setup checklist screen.
+ * Pre-session patient safety & setup checklist for Neck or Hand & Wrist modules.
  */
-const Instructions = ({ debugMode, level, onBack, onContinue }) => {
+const Instructions = ({ module = 'neck', debugMode, level, onBack, onContinue }) => {
   const [understood, setUnderstood] = useState(false);
   const rootRef = useRef(null);
+  const isHand = module === 'hand';
+  const steps = isHand ? HAND_STEPS : NECK_STEPS;
 
   useLayoutEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
@@ -93,7 +114,7 @@ const Instructions = ({ debugMode, level, onBack, onContinue }) => {
     <div ref={rootRef} className="swiss-grid-bg relative min-h-screen bg-ink text-paper">
       <div className="grain-overlay fixed inset-0 z-0" aria-hidden="true" />
 
-      <div className="relative z-10 mx-auto flex max-w-4xl flex-col gap-8 px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+      <div className="relative z-10 mx-auto flex max-w-4xl flex-col gap-7 px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/8 pb-4">
           <button
             type="button"
@@ -104,7 +125,8 @@ const Instructions = ({ debugMode, level, onBack, onContinue }) => {
           </button>
 
           <span className="rounded-full border border-teal/40 bg-teal/15 px-3 py-1.5 font-mono-tabular text-[11px] text-teal-bright uppercase">
-            {level.name} ({level.badge}) · {debugMode ? 'Debug Mode' : 'Camera Setup'}
+            {isHand ? 'Hand & Wrist' : `${level.name} (${level.badge})`} ·{' '}
+            {debugMode ? 'Debug Mode' : 'Camera Setup'}
           </span>
         </header>
 
@@ -116,12 +138,14 @@ const Instructions = ({ debugMode, level, onBack, onContinue }) => {
             Prepare your therapy space
           </h1>
           <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-zinc-400">
-            Review these three setup steps before calibrating your neutral cervical posture.
+            {isHand
+              ? 'Review these setup steps before starting your Hand & Wrist exercise.'
+              : 'Review these three setup steps before calibrating your neutral cervical posture.'}
           </p>
         </div>
 
         <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          {STEPS.map((step) => (
+          {steps.map((step) => (
             <article
               key={step.number}
               data-step-card
@@ -145,6 +169,15 @@ const Instructions = ({ debugMode, level, onBack, onContinue }) => {
           ))}
         </section>
 
+        {isHand && (
+          <div className="rounded-2xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 text-xs leading-relaxed text-amber-200">
+            <strong className="font-mono-tabular uppercase">Tracking Note:</strong> Wrist
+            flexion/extension (bending forward or backward toward the camera) is{' '}
+            <strong>not tracked</strong> due to monocular camera depth limitations. This module
+            tracks pinch distance, finger curl, and left/right wrist radial/ulnar deviation.
+          </div>
+        )}
+
         <section className="clinical-panel flex flex-col gap-5 rounded-2xl p-5 sm:flex-row sm:items-center sm:justify-between">
           <label className="flex min-h-[44px] cursor-pointer items-center gap-3 select-none">
             <input
@@ -164,7 +197,7 @@ const Instructions = ({ debugMode, level, onBack, onContinue }) => {
             onClick={onContinue}
             className="ease-expo min-h-[48px] shrink-0 cursor-pointer rounded-xl bg-teal px-6 text-sm font-semibold text-paper shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] transition-all duration-200 hover:bg-teal-bright active:scale-[0.985] disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-500 disabled:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-bright"
           >
-            Continue to Calibration →
+            {isHand ? 'Start Hand Exercise →' : 'Continue to Calibration →'}
           </button>
         </section>
       </div>

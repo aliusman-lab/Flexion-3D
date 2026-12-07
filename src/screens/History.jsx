@@ -182,9 +182,12 @@ const History = ({ sessions, onDeleteAll, onSelectReport, onHome }) => {
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="font-display text-base font-semibold text-paper">
                           {session.level?.name} ({session.level?.badge})
+                        </span>
+                        <span className="rounded-md border border-white/12 bg-white/5 px-2 py-0.5 font-mono-tabular text-[10px] text-zinc-300 uppercase">
+                          {session.module === 'hand' ? 'Hand' : 'Neck'}
                         </span>
                         <span
                           className={`rounded-full border px-2 py-0.5 font-mono-tabular text-[10px] font-semibold uppercase ${
@@ -225,7 +228,9 @@ const History = ({ sessions, onDeleteAll, onSelectReport, onHome }) => {
                       <strong className="text-paper">{session.stats?.totalReps ?? 0}</strong>
                     </div>
                     <div>
-                      <span className="block text-[10px] text-zinc-500 uppercase">Max Yaw</span>
+                      <span className="block text-[10px] text-zinc-500 uppercase">
+                        {session.module === 'hand' ? 'Max Wrist' : 'Max Yaw'}
+                      </span>
                       <strong className="text-paper">{summary.maxRomYaw}°</strong>
                     </div>
                   </div>

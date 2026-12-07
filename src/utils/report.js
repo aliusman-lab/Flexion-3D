@@ -40,6 +40,36 @@ export function getConsistencyRating(repDurationsSec) {
 export function computeSessionSummary(session) {
   const accuracy = session?.stats?.accuracy ?? 0;
   const totalReps = session?.stats?.totalReps ?? 0;
+  const consistency = getConsistencyRating(session?.stats?.repDurations ?? []);
+
+  if (session?.module === 'hand') {
+    const wristMin = session?.rom?.wrist?.min ?? session?.rom?.min?.yaw ?? 0;
+    const wristMax = session?.rom?.wrist?.max ?? session?.rom?.max?.yaw ?? 0;
+    const maxWrist = Math.max(Math.abs(wristMin), Math.abs(wristMax));
+    const pinchMin = session?.rom?.pinch?.min ?? 0;
+    const pinchMax = session?.rom?.pinch?.max ?? 0;
+    const pinchSpan = Math.max(0, Number((pinchMax - pinchMin).toFixed(2)));
+    const isGood = accuracy >= 60 && (totalReps >= 2 || maxWrist >= 15);
+
+    const notes = [
+      `Target / zone accuracy: ${accuracy}% across ${totalReps} completed pinch reps.`,
+      `Wrist radial/ulnar deviation ranged from ${wristMin.toFixed(1)}° to ${wristMax.toFixed(1)}°.`,
+      `Normalized pinch excursion span: ${pinchSpan.toFixed(2)}× palm scale.`,
+    ];
+
+    return {
+      verdict: isGood ? 'Good' : 'Improve',
+      isGood,
+      headline: isGood
+        ? 'Steady hand dexterity and controlled wrist deviation'
+        : 'Continue steady pinch cycles and smooth wrist control',
+      consistency,
+      maxRomYaw: Number(maxWrist.toFixed(1)),
+      pinchSpan,
+      notes,
+    };
+  }
+
   const safetyAlerts = session?.stats?.safetyAlerts ?? 0;
   const maxYaw = Math.max(
     Math.abs(session?.rom?.min?.yaw ?? 0),
@@ -47,7 +77,6 @@ export function computeSessionSummary(session) {
   );
   const targetAngle = session?.level?.targetAngle ?? 20;
 
-  const consistency = getConsistencyRating(session?.stats?.repDurations ?? []);
   const romReached = maxYaw >= targetAngle * 0.75;
   const isGood = accuracy >= 65 && safetyAlerts <= 2 && (totalReps >= 2 || romReached);
 

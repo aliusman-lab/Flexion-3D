@@ -14,16 +14,16 @@ import { formatAngle } from '../utils/angleMath';
 import { computeSessionSummary } from '../utils/report';
 
 /**
- * Post-exercise clinical ROM summary report with GSAP score count-up,
- * Recharts angle-vs-time chart, rep consistency scoring, and PDF print styling.
+ * Post-exercise clinical ROM summary report supporting both Neck & Cervical
+ * and Hand & Wrist sessions with GSAP score count-up, Recharts chart, and PDF print.
  */
 const Report = ({ session, onPlayAgain, onOpenHistory, onHome }) => {
   const rootRef = useRef(null);
   const scoreRef = useRef(null);
 
   const targetScore = session?.stats?.score ?? 0;
+  const isHand = session?.module === 'hand';
 
-  // GSAP entrance stagger
   useLayoutEffect(() => {
     if (!session || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return undefined;
@@ -41,7 +41,6 @@ const Report = ({ session, onPlayAgain, onOpenHistory, onHome }) => {
     return () => ctx.revert();
   }, [session]);
 
-  // GSAP score count-up
   useEffect(() => {
     const el = scoreRef.current;
     if (!el || !session) return undefined;
@@ -71,7 +70,7 @@ const Report = ({ session, onPlayAgain, onOpenHistory, onHome }) => {
         <div className="clinical-panel max-w-md rounded-2xl p-6 text-center">
           <h2 className="font-display text-xl font-semibold">No session data</h2>
           <p className="mt-2 text-sm text-zinc-400">
-            Complete an exercise session to generate your cervical ROM report.
+            Complete an exercise session to generate your ROM report.
           </p>
           <button
             type="button"
@@ -93,29 +92,65 @@ const Report = ({ session, onPlayAgain, onOpenHistory, onHome }) => {
       ? samples.filter((_, i) => i % Math.ceil(samples.length / 240) === 0)
       : samples;
 
-  const romRows = [
-    { label: 'Pitch (Flexion / Extension)', min: rom?.min?.pitch ?? 0, max: rom?.max?.pitch ?? 0 },
-    { label: 'Yaw (Left / Right Rotation)', min: rom?.min?.yaw ?? 0, max: rom?.max?.yaw ?? 0 },
-    { label: 'Roll (Lateral Tilt)', min: rom?.min?.roll ?? 0, max: rom?.max?.roll ?? 0 },
-  ];
+  const romRows = isHand
+    ? [
+        {
+          label: 'Wrist Radial / Ulnar Deviation',
+          min: formatAngle(rom?.wrist?.min ?? rom?.min?.yaw ?? 0, 1),
+          max: formatAngle(rom?.wrist?.max ?? rom?.max?.yaw ?? 0, 1),
+          span: `${(
+            (rom?.wrist?.max ?? rom?.max?.yaw ?? 0) -
+            (rom?.wrist?.min ?? rom?.min?.yaw ?? 0)
+          ).toFixed(1)}°`,
+        },
+        {
+          label: 'Normalized Pinch Range (Palm Scale)',
+          min: `${(rom?.pinch?.min ?? 0).toFixed(2)}×`,
+          max: `${(rom?.pinch?.max ?? 0).toFixed(2)}×`,
+          span: `${Math.max(0, (rom?.pinch?.max ?? 0) - (rom?.pinch?.min ?? 0)).toFixed(2)}×`,
+        },
+      ]
+    : [
+        {
+          label: 'Pitch (Flexion / Extension)',
+          min: formatAngle(rom?.min?.pitch ?? 0, 1),
+          max: formatAngle(rom?.max?.pitch ?? 0, 1),
+          span: `${((rom?.max?.pitch ?? 0) - (rom?.min?.pitch ?? 0)).toFixed(1)}°`,
+        },
+        {
+          label: 'Yaw (Left / Right Rotation)',
+          min: formatAngle(rom?.min?.yaw ?? 0, 1),
+          max: formatAngle(rom?.max?.yaw ?? 0, 1),
+          span: `${((rom?.max?.yaw ?? 0) - (rom?.min?.yaw ?? 0)).toFixed(1)}°`,
+        },
+        {
+          label: 'Roll (Lateral Tilt)',
+          min: formatAngle(rom?.min?.roll ?? 0, 1),
+          max: formatAngle(rom?.max?.roll ?? 0, 1),
+          span: `${((rom?.max?.roll ?? 0) - (rom?.min?.roll ?? 0)).toFixed(1)}°`,
+        },
+      ];
 
   return (
     <div ref={rootRef} className="swiss-grid-bg relative min-h-screen bg-ink text-paper">
       <div className="grain-overlay fixed inset-0 z-0" aria-hidden="true" />
 
       <div className="relative z-10 mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8">
-        {/* Header */}
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/8 pb-4">
           <div>
             <span className="font-mono-tabular text-[11px] tracking-[0.1em] text-teal-bright uppercase">
-              FLEXION 3D · Post-Session Report
+              FLEXION 3D · {isHand ? 'Hand & Wrist Report' : 'Cervical Post-Session Report'}
             </span>
             <h1 className="print-dark-text font-display mt-1 text-2xl font-bold tracking-tight text-paper sm:text-3xl">
               {level?.name} ({level?.badge}) Summary
             </h1>
             <p className="mt-0.5 font-mono-tabular text-xs text-zinc-400">
               {new Date(session.date).toLocaleString()} ·{' '}
-              {session.debugMode ? 'Debug Mouse Simulation' : '468-Pt Camera Tracking'}
+              {session.debugMode
+                ? 'Debug Mouse Simulation'
+                : isHand
+                  ? '21-Pt Hand Tracking'
+                  : '468-Pt Camera Tracking'}
             </p>
           </div>
 
@@ -144,7 +179,6 @@ const Report = ({ session, onPlayAgain, onOpenHistory, onHome }) => {
           </div>
         </header>
 
-        {/* Verdict Summary Banner */}
         <section
           data-report-card
           className={`clinical-panel flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5 ${
@@ -183,29 +217,32 @@ const Report = ({ session, onPlayAgain, onOpenHistory, onHome }) => {
           </div>
         </section>
 
-        {/* Key Clinical KPI Row */}
         <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <div data-report-card className="clinical-panel rounded-2xl p-4">
             <span className="font-mono-tabular text-[11px] text-zinc-400 uppercase">
-              Ring Accuracy
+              {isHand ? 'Accuracy' : 'Ring Accuracy'}
             </span>
             <div className="font-mono-tabular mt-1 text-3xl font-semibold text-teal-bright">
               {stats?.accuracy ?? 0}%
             </div>
             <span className="font-mono-tabular text-xs text-zinc-400">
-              {stats?.ringsHit ?? 0} hit / {(stats?.ringsHit ?? 0) + (stats?.ringsMissed ?? 0)} total
+              {isHand
+                ? `${stats?.ringsHit ?? 0} hits`
+                : `${stats?.ringsHit ?? 0} hit / ${(stats?.ringsHit ?? 0) + (stats?.ringsMissed ?? 0)} total`}
             </span>
           </div>
 
           <div data-report-card className="clinical-panel rounded-2xl p-4">
             <span className="font-mono-tabular text-[11px] text-zinc-400 uppercase">
-              Total Reps
+              {isHand ? 'Pinch Reps' : 'Total Reps'}
             </span>
             <div className="font-mono-tabular mt-1 text-3xl font-semibold text-paper">
               {stats?.totalReps ?? 0}
             </div>
             <span className="font-mono-tabular text-xs text-zinc-400">
-              Left {stats?.leftReps ?? 0} · Right {stats?.rightReps ?? 0}
+              {isHand
+                ? 'Completed open → close → open'
+                : `Left ${stats?.leftReps ?? 0} · Right ${stats?.rightReps ?? 0}`}
             </span>
           </div>
 
@@ -223,22 +260,27 @@ const Report = ({ session, onPlayAgain, onOpenHistory, onHome }) => {
 
           <div data-report-card className="clinical-panel rounded-2xl p-4">
             <span className="font-mono-tabular text-[11px] text-zinc-400 uppercase">
-              Safety Alerts
+              {isHand ? 'Peak Wrist Dev' : 'Safety Alerts'}
             </span>
             <div
               className={`font-mono-tabular mt-1 text-3xl font-semibold ${
-                (stats?.safetyAlerts ?? 0) > 0 ? 'text-rose-400' : 'text-emerald-400'
+                isHand
+                  ? 'text-teal-bright'
+                  : (stats?.safetyAlerts ?? 0) > 0
+                    ? 'text-rose-400'
+                    : 'text-emerald-400'
               }`}
             >
-              {stats?.safetyAlerts ?? 0}
+              {isHand ? `${summary.maxRomYaw}°` : stats?.safetyAlerts ?? 0}
             </div>
             <span className="font-mono-tabular text-xs text-zinc-400">
-              |Yaw|&gt;70° · |Pitch|&gt;50° · |Roll|&gt;45°
+              {isHand
+                ? 'Max radial / ulnar tilt'
+                : '|Yaw|>70° · |Pitch|>50° · |Roll|>45°'}
             </span>
           </div>
         </section>
 
-        {/* Min/Max ROM + Angle vs Time Chart */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.6fr]">
           <section data-report-card className="clinical-panel flex flex-col gap-3 rounded-2xl p-5">
             <h3 className="print-dark-text font-display text-base font-semibold text-paper">
@@ -253,24 +295,42 @@ const Report = ({ session, onPlayAgain, onOpenHistory, onHome }) => {
                   <span className="text-xs font-medium text-zinc-300">{row.label}</span>
                   <div className="mt-2 flex items-center justify-between font-mono-tabular text-sm">
                     <span className="text-zinc-400">
-                      MIN <strong className="text-paper">{formatAngle(row.min, 1)}</strong>
+                      MIN <strong className="text-paper">{row.min}</strong>
                     </span>
-                    <span className="text-teal-bright">
-                      SPAN {(row.max - row.min).toFixed(1)}°
-                    </span>
+                    <span className="text-teal-bright">SPAN {row.span}</span>
                     <span className="text-zinc-400">
-                      MAX <strong className="text-paper">{formatAngle(row.max, 1)}</strong>
+                      MAX <strong className="text-paper">{row.max}</strong>
                     </span>
                   </div>
                 </div>
               ))}
+
+              {isHand && rom?.curls && (
+                <div className="rounded-xl border border-white/8 bg-ink/80 p-3.5">
+                  <span className="text-xs font-medium text-zinc-300">
+                    Peak Finger Flexion (%)
+                  </span>
+                  <div className="mt-2 grid grid-cols-5 gap-1.5 text-center font-mono-tabular text-[11px]">
+                    {['thumb', 'index', 'middle', 'ring', 'pinky'].map((f) => (
+                      <div key={f} className="rounded bg-white/5 px-1 py-1.5">
+                        <span className="block text-[9px] text-zinc-400 uppercase">
+                          {f.slice(0, 3)}
+                        </span>
+                        <strong className="text-teal-bright">
+                          {Math.round(rom.curls[f]?.max ?? 0)}%
+                        </strong>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </section>
 
           <section data-report-card className="clinical-panel flex flex-col gap-3 rounded-2xl p-5">
             <div className="flex items-center justify-between gap-2">
               <h3 className="print-dark-text font-display text-base font-semibold text-paper">
-                Cervical Angle vs. Time (~10Hz)
+                {isHand ? 'Wrist & Pinch Kinematics (~10Hz)' : 'Cervical Angle vs. Time (~10Hz)'}
               </h3>
               <span className="font-mono-tabular text-[11px] text-zinc-400">
                 {samples.length} samples
@@ -288,11 +348,7 @@ const Report = ({ session, onPlayAgain, onOpenHistory, onHome }) => {
                       tick={{ fontSize: 11 }}
                       tickFormatter={(v) => `${v}s`}
                     />
-                    <YAxis
-                      stroke="#71717A"
-                      tick={{ fontSize: 11 }}
-                      tickFormatter={(v) => `${v}°`}
-                    />
+                    <YAxis stroke="#71717A" tick={{ fontSize: 11 }} />
                     <Tooltip
                       contentStyle={{
                         backgroundColor: '#121216',
@@ -305,7 +361,7 @@ const Report = ({ session, onPlayAgain, onOpenHistory, onHome }) => {
                     <Line
                       type="monotone"
                       dataKey="yaw"
-                      name="Yaw (°)"
+                      name={isHand ? 'Wrist Deviation (°)' : 'Yaw (°)'}
                       stroke="#14B8A6"
                       strokeWidth={2}
                       dot={false}
@@ -314,7 +370,7 @@ const Report = ({ session, onPlayAgain, onOpenHistory, onHome }) => {
                     <Line
                       type="monotone"
                       dataKey="pitch"
-                      name="Pitch (°)"
+                      name={isHand ? 'Pinch Closure (%)' : 'Pitch (°)'}
                       stroke="#FFFFFF"
                       strokeWidth={1.75}
                       dot={false}
@@ -323,7 +379,7 @@ const Report = ({ session, onPlayAgain, onOpenHistory, onHome }) => {
                     <Line
                       type="monotone"
                       dataKey="roll"
-                      name="Roll (°)"
+                      name={isHand ? 'Index Curl (%)' : 'Roll (°)'}
                       stroke="#F59E0B"
                       strokeWidth={1.5}
                       dot={false}
@@ -334,13 +390,12 @@ const Report = ({ session, onPlayAgain, onOpenHistory, onHome }) => {
               </div>
             ) : (
               <div className="flex h-64 items-center justify-center rounded-xl border border-white/8 bg-ink/60 text-xs text-zinc-400">
-                Play at least 1 second in Exercise mode to record angle time-series data.
+                Play at least 1 second to record time-series kinematics data.
               </div>
             )}
           </section>
         </div>
 
-        {/* Footer disclaimer */}
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-white/8 pt-4 text-xs text-zinc-500">
           <p>Movement-tracking support tool, not a medical diagnosis.</p>
           <button

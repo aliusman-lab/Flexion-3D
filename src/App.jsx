@@ -10,6 +10,7 @@ import { useFaceTracker } from './hooks/useFaceTracker';
 import { useHeadAngles } from './hooks/useHeadAngles';
 import { useWebcam } from './hooks/useWebcam';
 import Exercise from './screens/Exercise';
+import HandExercise from './screens/HandExercise';
 import History from './screens/History';
 import Instructions from './screens/Instructions';
 import Landing from './screens/Landing';
@@ -492,6 +493,8 @@ const DebugSessionCoordinator = ({
 const App = () => {
   const [demoMode] = useState(getInitialDemoFlag);
   const [screen, setScreen] = useState('landing');
+  const [selectedModule, setSelectedModule] = useState('neck');
+  const [selectedHandMode, setSelectedHandMode] = useState('pinch');
   const [selectedLevelId, setSelectedLevelId] = useState('easy');
   const [debugMode, setDebugMode] = useState(false);
   const [sessions, setSessions] = useState(() => loadInitialSessions(getInitialDemoFlag()));
@@ -524,10 +527,24 @@ const App = () => {
   if (screen === 'instructions') {
     content = (
       <Instructions
+        module={selectedModule}
         debugMode={debugMode}
         level={selectedLevel}
         onBack={() => setScreen('landing')}
-        onContinue={() => setScreen('calibration')}
+        onContinue={() =>
+          setScreen(selectedModule === 'hand' ? 'handExercise' : 'calibration')
+        }
+      />
+    );
+  } else if (screen === 'handExercise') {
+    content = (
+      <HandExercise
+        initialMode={selectedHandMode}
+        debugMode={debugMode}
+        demoMode={demoMode}
+        onSwitchDebug={() => setDebugMode(true)}
+        onCompleteSession={handleCompleteSession}
+        onBack={() => setScreen('instructions')}
       />
     );
   } else if (screen === 'calibration' || screen === 'exercise') {
@@ -557,7 +574,9 @@ const App = () => {
     content = (
       <Report
         session={activeReport}
-        onPlayAgain={() => setScreen('exercise')}
+        onPlayAgain={() =>
+          setScreen(activeReport?.module === 'hand' ? 'handExercise' : 'exercise')
+        }
         onOpenHistory={() => setScreen('history')}
         onHome={() => setScreen('landing')}
       />
@@ -577,8 +596,12 @@ const App = () => {
   } else {
     content = (
       <Landing
+        selectedModule={selectedModule}
+        onSelectModule={setSelectedModule}
         selectedLevelId={selectedLevelId}
         onSelectLevel={setSelectedLevelId}
+        selectedHandMode={selectedHandMode}
+        onSelectHandMode={setSelectedHandMode}
         debugMode={debugMode}
         onToggleDebug={() => setDebugMode((v) => !v)}
         demoMode={demoMode}

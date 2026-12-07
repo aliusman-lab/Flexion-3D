@@ -13,10 +13,9 @@ const MODULES = [
   {
     id: 'hand',
     title: 'Hand & Wrist',
-    subtitle: '21-pt 3D digital hand twin · Grip & flexion orbs',
-    status: 'Coming soon',
-    badge: 'Future work',
-    active: false,
+    subtitle: '21-pt hand skeleton · Pinch Catch & Wrist Balance',
+    status: 'Active',
+    active: true,
   },
   {
     id: 'shoulder',
@@ -28,13 +27,33 @@ const MODULES = [
   },
 ];
 
+const HAND_MODES = [
+  {
+    id: 'pinch',
+    name: 'Pinch Catch',
+    badge: 'Dexterity',
+    description: 'Move index cursor onto glowing teal targets and pinch to catch.',
+    duration: 60,
+  },
+  {
+    id: 'balance',
+    name: 'Wrist Balance',
+    badge: '±30° Dev',
+    description: 'Tilt wrist left/right (radial & ulnar deviation) to hold ball in zone.',
+    duration: 60,
+  },
+];
+
 /**
- * Upgraded FLEXION 3D landing hub with module suite cards, level selector,
- * Debug Mode toggle, Demo Mode shortcut, and animated teal atmosphere.
+ * Upgraded FLEXION 3D landing hub supporting Neck & Cervical and Hand & Wrist modules.
  */
 const Landing = ({
+  selectedModule,
+  onSelectModule,
   selectedLevelId,
   onSelectLevel,
+  selectedHandMode,
+  onSelectHandMode,
   debugMode,
   onToggleDebug,
   demoMode,
@@ -73,7 +92,6 @@ const Landing = ({
 
   return (
     <div ref={rootRef} className="swiss-grid-bg relative min-h-screen overflow-hidden bg-ink text-paper">
-      {/* Subtle animated teal ambient gradient backdrop */}
       <div
         data-ambient-orb
         aria-hidden="true"
@@ -82,7 +100,6 @@ const Landing = ({
       <div className="grain-overlay fixed inset-0 z-0" aria-hidden="true" />
 
       <div className="relative z-10 mx-auto flex max-w-6xl flex-col gap-10 px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
-        {/* Top bar */}
         <header
           data-landing-stagger
           className="flex flex-wrap items-center justify-between gap-3 border-b border-white/8 pb-4"
@@ -122,7 +139,6 @@ const Landing = ({
           </div>
         </header>
 
-        {/* Hero split */}
         <main className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1.15fr_1fr]">
           <section data-landing-stagger className="flex flex-col gap-6">
             <div>
@@ -144,48 +160,71 @@ const Landing = ({
                 AI-Powered Touchless 3D Neuro-Rehabilitation &amp; Physiotherapy Suite
               </p>
               <p className="mt-3 max-w-[60ch] text-sm leading-relaxed text-zinc-400 sm:text-base">
-                Steer the 3D Horizon Glider with controlled cervical movements, track
-                real-time Range of Motion, and export clinical session reports directly
-                from your browser.
+                Choose a rehabilitation module below. Perform guided cervical mobility or
+                hand &amp; wrist dexterity exercises and export clinical Range of Motion reports.
               </p>
             </div>
 
             {/* Rehab Modules Card Grid */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {MODULES.map((mod) => (
-                <div
-                  key={mod.id}
-                  aria-disabled={!mod.active}
-                  className={`rounded-2xl border p-4 transition-colors ${
-                    mod.active
-                      ? 'border-teal-bright/55 bg-teal/12'
-                      : 'cursor-not-allowed border-white/8 bg-surface/50 opacity-65'
-                  }`}
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-1.5">
-                    <span
-                      className={`rounded-md border px-2 py-0.5 font-mono-tabular text-[10px] font-semibold uppercase ${
-                        mod.active
-                          ? 'border-teal-bright/50 bg-teal/25 text-teal-bright'
-                          : 'border-white/12 bg-white/5 text-zinc-400'
-                      }`}
+              {MODULES.map((mod) => {
+                const isSelected = selectedModule === mod.id;
+                if (!mod.active) {
+                  return (
+                    <div
+                      key={mod.id}
+                      aria-disabled="true"
+                      className="cursor-not-allowed rounded-2xl border border-white/8 bg-surface/50 p-4 opacity-65"
                     >
-                      {mod.status}
-                    </span>
-                    {mod.badge && (
-                      <span className="font-mono-tabular text-[10px] text-zinc-500 uppercase">
-                        {mod.badge}
+                      <div className="flex flex-wrap items-center justify-between gap-1.5">
+                        <span className="rounded-md border border-white/12 bg-white/5 px-2 py-0.5 font-mono-tabular text-[10px] font-semibold text-zinc-400 uppercase">
+                          {mod.status}
+                        </span>
+                        <span className="font-mono-tabular text-[10px] text-zinc-500 uppercase">
+                          {mod.badge}
+                        </span>
+                      </div>
+                      <h2 className="font-display mt-3 text-sm font-semibold text-paper">
+                        {mod.title}
+                      </h2>
+                      <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+                        {mod.subtitle}
+                      </p>
+                    </div>
+                  );
+                }
+
+                return (
+                  <button
+                    key={mod.id}
+                    type="button"
+                    onClick={() => onSelectModule(mod.id)}
+                    className={`ease-expo flex min-h-[44px] cursor-pointer flex-col rounded-2xl border p-4 text-left transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-bright ${
+                      isSelected
+                        ? 'border-teal-bright/70 bg-teal/15'
+                        : 'border-white/12 bg-surface/85 hover:border-teal/45'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-1.5">
+                      <span
+                        className={`rounded-md border px-2 py-0.5 font-mono-tabular text-[10px] font-semibold uppercase ${
+                          isSelected
+                            ? 'border-teal-bright/50 bg-teal/25 text-teal-bright'
+                            : 'border-white/15 bg-white/5 text-zinc-300'
+                        }`}
+                      >
+                        {isSelected ? 'Selected' : mod.status}
                       </span>
-                    )}
-                  </div>
-                  <h2 className="font-display mt-3 text-sm font-semibold text-paper">
-                    {mod.title}
-                  </h2>
-                  <p className="mt-1 text-xs leading-relaxed text-zinc-400">
-                    {mod.subtitle}
-                  </p>
-                </div>
-              ))}
+                    </div>
+                    <h2 className="font-display mt-3 text-sm font-semibold text-paper">
+                      {mod.title}
+                    </h2>
+                    <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+                      {mod.subtitle}
+                    </p>
+                  </button>
+                );
+              })}
             </div>
 
             {/* Debug mode switch */}
@@ -200,7 +239,9 @@ const Landing = ({
                   </span>
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-zinc-400">
-                  Simulate pitch, yaw, and roll with your mouse when no webcam is connected.
+                  {selectedModule === 'hand'
+                    ? 'Simulate hand cursor (move), pinch (click), and wrist tilt (mouse wheel).'
+                    : 'Simulate head pitch, yaw, and roll with your mouse when no webcam is connected.'}
                 </p>
               </div>
 
@@ -226,60 +267,105 @@ const Landing = ({
             </div>
           </section>
 
-          {/* Right: Level Selector + Primary Start CTA */}
+          {/* Right: Module Configuration + Start CTA */}
           <section
             data-landing-stagger
             className="clinical-panel flex flex-col gap-4 rounded-[24px] p-4"
           >
             <div className="px-1 pt-1">
               <span className="font-mono-tabular text-[11px] tracking-[0.12em] text-zinc-400 uppercase">
-                Neck Module · Target Corridor
+                {selectedModule === 'hand'
+                  ? 'Hand & Wrist · Exercise Mode'
+                  : 'Neck Module · Target Corridor'}
               </span>
               <h2 className="font-display mt-1 text-xl font-semibold text-paper">
-                Select Difficulty Level
+                {selectedModule === 'hand'
+                  ? 'Select Hand Therapy Mode'
+                  : 'Select Difficulty Level'}
               </h2>
             </div>
 
-            <div className="flex flex-col gap-2.5">
-              {LEVEL_LIST.map((lvl) => {
-                const selected = lvl.id === selectedLevelId;
-                return (
-                  <button
-                    key={lvl.id}
-                    type="button"
-                    onClick={() => onSelectLevel(lvl.id)}
-                    className={`ease-expo flex min-h-[44px] cursor-pointer flex-col gap-1.5 rounded-[14px] border p-4 text-left transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-bright ${
-                      selected
-                        ? 'border-teal-bright/70 bg-teal/15'
-                        : 'border-white/8 bg-ink/85 hover:border-white/20'
-                    }`}
-                  >
-                    <div className="flex w-full items-center justify-between gap-2">
-                      <span className="font-display text-base font-semibold text-paper">
-                        {lvl.name}
-                      </span>
-                      <span
-                        className={`rounded-md border px-2 py-0.5 font-mono-tabular text-xs font-semibold ${
-                          selected
-                            ? 'border-teal-bright/50 bg-teal/25 text-teal-bright'
-                            : 'border-white/10 bg-white/5 text-zinc-300'
-                        }`}
-                      >
-                        {lvl.badge}
-                      </span>
-                    </div>
-                    <p className="text-xs leading-relaxed text-zinc-400">
-                      {lvl.description}
-                    </p>
-                    <div className="mt-1 flex items-center gap-4 font-mono-tabular text-[11px] text-zinc-500">
-                      <span>{lvl.duration}s timer</span>
-                      <span>{lvl.ringCount} rings</span>
-                      <span>{lvl.speed}u/s</span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+            {selectedModule === 'hand' ? (
+              <div className="flex flex-col gap-2.5">
+                {HAND_MODES.map((mode) => {
+                  const selected = mode.id === selectedHandMode;
+                  return (
+                    <button
+                      key={mode.id}
+                      type="button"
+                      onClick={() => onSelectHandMode(mode.id)}
+                      className={`ease-expo flex min-h-[44px] cursor-pointer flex-col gap-1.5 rounded-[14px] border p-4 text-left transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-bright ${
+                        selected
+                          ? 'border-teal-bright/70 bg-teal/15'
+                          : 'border-white/8 bg-ink/85 hover:border-white/20'
+                      }`}
+                    >
+                      <div className="flex w-full items-center justify-between gap-2">
+                        <span className="font-display text-base font-semibold text-paper">
+                          {mode.name}
+                        </span>
+                        <span
+                          className={`rounded-md border px-2 py-0.5 font-mono-tabular text-xs font-semibold ${
+                            selected
+                              ? 'border-teal-bright/50 bg-teal/25 text-teal-bright'
+                              : 'border-white/10 bg-white/5 text-zinc-300'
+                          }`}
+                        >
+                          {mode.badge}
+                        </span>
+                      </div>
+                      <p className="text-xs leading-relaxed text-zinc-400">
+                        {mode.description}
+                      </p>
+                      <div className="mt-1 font-mono-tabular text-[11px] text-zinc-500">
+                        {mode.duration}s session · 21-pt skeleton tracking
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="flex flex-col gap-2.5">
+                {LEVEL_LIST.map((lvl) => {
+                  const selected = lvl.id === selectedLevelId;
+                  return (
+                    <button
+                      key={lvl.id}
+                      type="button"
+                      onClick={() => onSelectLevel(lvl.id)}
+                      className={`ease-expo flex min-h-[44px] cursor-pointer flex-col gap-1.5 rounded-[14px] border p-4 text-left transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-bright ${
+                        selected
+                          ? 'border-teal-bright/70 bg-teal/15'
+                          : 'border-white/8 bg-ink/85 hover:border-white/20'
+                      }`}
+                    >
+                      <div className="flex w-full items-center justify-between gap-2">
+                        <span className="font-display text-base font-semibold text-paper">
+                          {lvl.name}
+                        </span>
+                        <span
+                          className={`rounded-md border px-2 py-0.5 font-mono-tabular text-xs font-semibold ${
+                            selected
+                              ? 'border-teal-bright/50 bg-teal/25 text-teal-bright'
+                              : 'border-white/10 bg-white/5 text-zinc-300'
+                          }`}
+                        >
+                          {lvl.badge}
+                        </span>
+                      </div>
+                      <p className="text-xs leading-relaxed text-zinc-400">
+                        {lvl.description}
+                      </p>
+                      <div className="mt-1 flex items-center gap-4 font-mono-tabular text-[11px] text-zinc-500">
+                        <span>{lvl.duration}s timer</span>
+                        <span>{lvl.ringCount} rings</span>
+                        <span>{lvl.speed}u/s</span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             <button
               type="button"
@@ -287,7 +373,9 @@ const Landing = ({
               className="ease-expo mt-1 flex min-h-[52px] w-full cursor-pointer items-center justify-between rounded-[14px] bg-teal px-5 text-sm font-semibold text-paper shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-teal-bright active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-bright"
             >
               <span className="font-display text-base">
-                Start Cervical Session
+                {selectedModule === 'hand'
+                  ? 'Start Hand & Wrist Session'
+                  : 'Start Cervical Session'}
               </span>
               <span className="font-mono-tabular text-xs text-paper/95">→</span>
             </button>
