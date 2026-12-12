@@ -31,11 +31,22 @@ export function saveSession(session) {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   } catch {
-    // Fallback if storage quota is tight: strip samples from older sessions
-    const trimmed = next.map((item, idx) =>
-      idx === 0 ? item : { ...item, samples: [] }
-    );
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed));
+    // Fallback if storage quota is tight or storage is disabled
+    try {
+      const trimmed = next.map((item, idx) =>
+        idx === 0 ? item : { ...item, samples: [] }
+      );
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed));
+    } catch {
+      try {
+        window.localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify([{ ...entry, samples: [] }])
+        );
+      } catch {
+        // Storage disabled (e.g., private browsing); fail gracefully
+      }
+    }
   }
   return next;
 }

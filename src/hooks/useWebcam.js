@@ -33,11 +33,11 @@ function getFriendlyWebcamError(err) {
 /**
  * Manages front-facing 640x480 webcam stream and clinical error states.
  */
-export function useWebcam() {
+export function useWebcam({ autoStart = true } = {}) {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
 
-  const [status, setStatus] = useState('requesting');
+  const [status, setStatus] = useState(autoStart ? 'requesting' : 'idle');
   const [error, setError] = useState(null);
 
   const stopTracks = useCallback(() => {
@@ -112,6 +112,11 @@ export function useWebcam() {
   }, [stopTracks]);
 
   useEffect(() => {
+    if (!autoStart) {
+      stopTracks();
+      return undefined;
+    }
+
     let cancelled = false;
     const boot = async () => {
       if (!cancelled) await startCamera();
@@ -123,7 +128,7 @@ export function useWebcam() {
       stopTracks();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [autoStart]);
 
   return {
     videoRef,

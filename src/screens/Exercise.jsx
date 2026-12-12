@@ -119,29 +119,31 @@ const ExerciseSessionRunner = ({
     if (engine.isUnsafe) playSafetyAlert();
   }, [engine.isUnsafe]);
 
+  const { phase: enginePhase, togglePause, endSession } = engine;
+
   // Auto-pause active session when tab becomes hidden
   useEffect(() => {
-    if (!isTabVisible && engine.phase === 'playing') {
-      engine.togglePause();
+    if (!isTabVisible && enginePhase === 'playing') {
+      togglePause();
     }
-  }, [engine, isTabVisible]);
+  }, [enginePhase, isTabVisible, togglePause]);
 
   // Keyboard accessibility: Space = Pause/Resume, Esc = End
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.code === 'Space') {
         e.preventDefault();
-        if (engine.phase === 'playing' || engine.phase === 'paused') {
-          engine.togglePause();
+        if (enginePhase === 'playing' || enginePhase === 'paused') {
+          togglePause();
         }
       } else if (e.key === 'Escape') {
         e.preventDefault();
-        engine.endSession();
+        endSession();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [engine]);
+  }, [endSession, enginePhase, togglePause]);
 
   const bootedRef = useRef(false);
   useEffect(() => {

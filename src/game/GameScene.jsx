@@ -57,9 +57,16 @@ const SpeedEnvironment = ({ speed, phaseRef, particleCount = MAX_STAR_COUNT }) =
 
   useEffect(() => {
     const points = pointsRef.current;
+    const grid = gridRef.current;
     return () => {
       points?.geometry?.dispose();
       points?.material?.dispose();
+      grid?.geometry?.dispose();
+      if (Array.isArray(grid?.material)) {
+        grid.material.forEach((m) => m.dispose());
+      } else {
+        grid?.material?.dispose();
+      }
     };
   }, []);
 
