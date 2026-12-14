@@ -1,6 +1,7 @@
 import { HandLandmarker } from '@mediapipe/tasks-vision';
 import gsap from 'gsap';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import FingerTrace from '../hand/FingerTrace';
 import Loader from '../components/Loader';
 import ROMArc from '../components/ROMArc';
 import { useHandMetrics } from '../hooks/useHandMetrics';
@@ -40,10 +41,11 @@ function nextTargetPosition(prevTarget = null) {
  * supporting both MediaPipe HandLandmarker and Mouse Debug simulation.
  */
 const HandExercise = ({
-  initialMode = 'pinch',
+  initialMode = 'balance',
   debugMode,
   demoMode = false,
   onSwitchDebug,
+  onSwitchTrace,
   onCompleteSession,
   onBack,
 }) => {
@@ -635,14 +637,14 @@ const HandExercise = ({
               <div className="mt-0.5 flex items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={() => setHandMode('pinch')}
+                  onClick={onSwitchTrace}
                   className={`min-h-[32px] cursor-pointer rounded-lg px-2.5 font-mono-tabular text-[11px] ${
                     handMode === 'pinch'
                       ? 'bg-teal text-paper'
                       : 'bg-white/5 text-zinc-400 hover:text-paper'
                   }`}
                 >
-                  Pinch Catch
+                  Finger Trace
                 </button>
                 <button
                   type="button"
@@ -891,4 +893,11 @@ const HandExercise = ({
   );
 };
 
-export default HandExercise;
+function HandExerciseRoute(props) {
+  const [showTrace, setShowTrace] = useState(props.initialMode !== 'balance');
+  return showTrace
+    ? <FingerTrace {...props} />
+    : <HandExercise {...props} onSwitchTrace={() => setShowTrace(true)} />;
+}
+
+export default HandExerciseRoute;

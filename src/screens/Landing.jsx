@@ -13,7 +13,7 @@ const MODULES = [
   {
     id: 'hand',
     title: 'Hand & Wrist',
-    subtitle: '21-pt hand skeleton · Pinch Catch & Wrist Balance',
+    subtitle: '21-pt hand skeleton · Finger Trace & Wrist Balance',
     status: 'Active',
     active: true,
   },
@@ -30,10 +30,10 @@ const MODULES = [
 const HAND_MODES = [
   {
     id: 'pinch',
-    name: 'Pinch Catch',
+    name: 'Finger Trace',
     badge: 'Dexterity',
-    description: 'Move index cursor onto glowing teal targets and pinch to catch.',
-    duration: 60,
+    description: 'Follow the teal ball with each finger and hold to catch.',
+    duration: 150,
   },
   {
     id: 'balance',
@@ -240,7 +240,7 @@ const Landing = ({
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-zinc-400">
                   {selectedModule === 'hand'
-                    ? 'Simulate hand cursor (move), pinch (click), and wrist tilt (mouse wheel).'
+                    ? 'Move the pointer for Finger Trace or use the mouse wheel for Wrist Balance.'
                     : 'Simulate head pitch, yaw, and roll with your mouse when no webcam is connected.'}
                 </p>
               </div>

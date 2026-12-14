@@ -1,3 +1,4 @@
+import FingerResults from '../hand/FingerResults';
 import gsap from 'gsap';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import {
@@ -81,6 +82,24 @@ const Report = ({ session, onPlayAgain, onOpenHistory, onHome }) => {
           </button>
         </div>
       </div>
+    );
+  }
+
+  if (session.handMode === 'fingerTrace') {
+    return (
+      <main className="mx-auto flex min-h-screen max-w-5xl flex-col gap-5 p-6 text-paper">
+        <h1 className="text-2xl font-bold">Finger Trace summary</h1>
+        <p>{session.stats.totalReps} catches · {session.stats.accuracy}% accuracy · {targetScore} points</p>
+        <section className="clinical-panel overflow-x-auto rounded-2xl p-4">
+          <FingerResults rows={session.stats.fingers} />
+        </section>
+        <nav className="flex flex-wrap gap-4">
+          <button className="rounded-xl border border-white/20 px-4 py-2" onClick={onPlayAgain}>Play again</button>
+          <button className="rounded-xl border border-white/20 px-4 py-2" onClick={onOpenHistory}>History</button>
+          <button className="rounded-xl border border-white/20 px-4 py-2" onClick={onHome}>Home</button>
+          <button className="rounded-xl border border-white/20 px-4 py-2" onClick={() => window.print()}>Print report</button>
+        </nav>
+      </main>
     );
   }
 

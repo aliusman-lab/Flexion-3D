@@ -74,14 +74,14 @@ const HAND_STEPS = [
     number: '02',
     title: 'Good front lighting, hand clearly visible',
     detail:
-      'Use an uncluttered background and even front lighting so pinch and radial/ulnar tilt stay stable.',
+      'Use an uncluttered background and even front lighting so the camera can track your hand.',
     icon: NECK_STEPS[1].icon,
   },
   {
     number: '03',
     title: 'Move slowly, stop if you feel pain',
     detail:
-      'Pinch gently and tilt your wrist smoothly side-to-side without straining joints.',
+      'Move each finger within a comfortable range, and tilt your wrist gently during Wrist Balance.',
     icon: NECK_STEPS[2].icon,
   },
 ];
@@ -174,7 +174,7 @@ const Instructions = ({ module = 'neck', debugMode, level, onBack, onContinue })
             <strong className="font-mono-tabular uppercase">Tracking Note:</strong> Wrist
             flexion/extension (bending forward or backward toward the camera) is{' '}
             <strong>not tracked</strong> due to monocular camera depth limitations. This module
-            tracks pinch distance, finger curl, and left/right wrist radial/ulnar deviation.
+            tracks individual finger movement and left/right wrist tilt.
           </div>
         )}
 
