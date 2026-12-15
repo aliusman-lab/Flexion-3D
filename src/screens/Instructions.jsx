@@ -86,14 +86,40 @@ const HAND_STEPS = [
   },
 ];
 
+const SHOULDER_STEPS = [
+  {
+    number: '01',
+    title: 'Stand 1.5–2 m from the camera',
+    detail:
+      'Step back so your whole upper body and both arms stay inside the frame. Face the camera with a relaxed, upright posture.',
+    icon: NECK_STEPS[0].icon,
+  },
+  {
+    number: '02',
+    title: 'Plain background, good front light',
+    detail:
+      'Use an uncluttered wall and even lighting. Keep both shoulders visible so the 33-point pose model can track your arm reliably.',
+    icon: NECK_STEPS[1].icon,
+  },
+  {
+    number: '03',
+    title: 'Move slowly, stop if you feel pain',
+    detail:
+      'Raise the selected arm smoothly and hold only within a comfortable range. Front-raise (flexion) angles are less accurate than side-raise because a single camera cannot measure depth precisely.',
+    icon: NECK_STEPS[2].icon,
+  },
+];
+
 /**
- * Pre-session patient safety & setup checklist for Neck or Hand & Wrist modules.
+ * Pre-session patient safety & setup checklist for Neck, Hand & Wrist, and
+ * Shoulder & Elbow modules.
  */
 const Instructions = ({ module = 'neck', debugMode, level, onBack, onContinue }) => {
   const [understood, setUnderstood] = useState(false);
   const rootRef = useRef(null);
   const isHand = module === 'hand';
-  const steps = isHand ? HAND_STEPS : NECK_STEPS;
+  const isShoulder = module === 'shoulder';
+  const steps = isHand ? HAND_STEPS : isShoulder ? SHOULDER_STEPS : NECK_STEPS;
 
   useLayoutEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
@@ -125,8 +151,12 @@ const Instructions = ({ module = 'neck', debugMode, level, onBack, onContinue })
           </button>
 
           <span className="rounded-full border border-teal/40 bg-teal/15 px-3 py-1.5 font-mono-tabular text-[11px] text-teal-bright uppercase">
-            {isHand ? 'Hand & Wrist' : `${level.name} (${level.badge})`} ·{' '}
-            {debugMode ? 'Debug Mode' : 'Camera Setup'}
+            {isHand
+              ? 'Hand & Wrist'
+              : isShoulder
+                ? 'Shoulder & Elbow'
+                : `${level.name} (${level.badge})`}{' '}
+            · {debugMode ? 'Debug Mode' : 'Camera Setup'}
           </span>
         </header>
 
@@ -140,7 +170,9 @@ const Instructions = ({ module = 'neck', debugMode, level, onBack, onContinue })
           <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-zinc-400">
             {isHand
               ? 'Review these setup steps before starting your Hand & Wrist exercise.'
-              : 'Review these three setup steps before calibrating your neutral cervical posture.'}
+              : isShoulder
+                ? 'Review these setup steps before selecting your arm and calibrating your neutral pose.'
+                : 'Review these three setup steps before calibrating your neutral cervical posture.'}
           </p>
         </div>
 
@@ -178,6 +210,15 @@ const Instructions = ({ module = 'neck', debugMode, level, onBack, onContinue })
           </div>
         )}
 
+        {isShoulder && (
+          <div className="rounded-2xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 text-xs leading-relaxed text-amber-200">
+            <strong className="font-mono-tabular uppercase">Tracking Note:</strong> Side-raise
+            (shoulder abduction) is the most reliable angle. Forward-raise (shoulder flexion) is
+            labeled <strong>lower accuracy</strong> because a single front camera cannot measure
+            depth precisely. Move slowly and stay within a pain-free range.
+          </div>
+        )}
+
         <section className="clinical-panel flex flex-col gap-5 rounded-2xl p-5 sm:flex-row sm:items-center sm:justify-between">
           <label className="flex min-h-[44px] cursor-pointer items-center gap-3 select-none">
             <input
@@ -197,7 +238,11 @@ const Instructions = ({ module = 'neck', debugMode, level, onBack, onContinue })
             onClick={onContinue}
             className="ease-expo min-h-[48px] shrink-0 cursor-pointer rounded-xl bg-teal px-6 text-sm font-semibold text-paper shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] transition-all duration-200 hover:bg-teal-bright active:scale-[0.985] disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-500 disabled:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-bright"
           >
-            {isHand ? 'Start Hand Exercise →' : 'Continue to Calibration →'}
+            {isHand
+              ? 'Start Hand Exercise →'
+              : isShoulder
+                ? 'Continue to Arm Selection →'
+                : 'Continue to Calibration →'}
           </button>
         </section>
       </div>

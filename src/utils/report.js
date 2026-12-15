@@ -42,6 +42,53 @@ export function computeSessionSummary(session) {
   const totalReps = session?.stats?.totalReps ?? 0;
   const consistency = getConsistencyRating(session?.stats?.repDurations ?? []);
 
+  if (session?.module === 'upperlimb') {
+    const safetyAlerts = session?.stats?.safetyAlerts ?? 0;
+    const pain = session?.painLevel ?? session?.stats?.painLevel ?? 0;
+    const rom = session?.rom ?? {};
+    const maxAbduction = Math.max(
+      Math.abs(rom?.min?.abduction ?? 0),
+      Math.abs(rom?.max?.abduction ?? 0)
+    );
+    const minFlexion = rom?.min?.flexion ?? 0;
+    const maxFlexion = rom?.max?.flexion ?? 0;
+    const elbowMin = rom?.min?.elbowFlexion ?? 0;
+    const elbowMax = rom?.max?.elbowFlexion ?? 0;
+
+    const isGood = accuracy >= 65 && safetyAlerts <= 2 && pain <= 5 && totalReps >= 2;
+
+    const notes = [
+      `Node accuracy: ${accuracy}% across ${totalReps} controlled shoulder/elbow reps.`,
+      `Shoulder abduction reached ${maxAbduction.toFixed(1)}° peak.`,
+      `Shoulder flexion (lower accuracy) ranged ${minFlexion.toFixed(1)}° to ${maxFlexion.toFixed(1)}°; elbow flexion ${elbowMin.toFixed(1)}°–${elbowMax.toFixed(1)}°.`,
+    ];
+
+    if (pain > 0) {
+      notes.push(`Reported pain ${pain}/10 — work within a comfortable range next session.`);
+    } else {
+      notes.push('Pain check-in reported 0/10.');
+    }
+
+    if (safetyAlerts > 0) {
+      notes.push(
+        `${safetyAlerts} safety pause${safetyAlerts > 1 ? 's' : ''} logged; move more slowly near end-range.`
+      );
+    } else {
+      notes.push('No unsafe angle or speed excursions recorded.');
+    }
+
+    return {
+      verdict: isGood ? 'Good' : 'Improve',
+      isGood,
+      headline: isGood
+        ? 'Controlled upper-limb range within a safe, comfortable effort'
+        : 'Continue smooth shoulder and elbow control at a comfortable range',
+      consistency,
+      maxRomYaw: Number(maxAbduction.toFixed(1)),
+      notes,
+    };
+  }
+
   if (session?.module === 'hand') {
     const wristMin = session?.rom?.wrist?.min ?? session?.rom?.min?.yaw ?? 0;
     const wristMax = session?.rom?.wrist?.max ?? session?.rom?.max?.yaw ?? 0;

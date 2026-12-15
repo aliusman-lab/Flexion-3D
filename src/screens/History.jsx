@@ -18,8 +18,10 @@ import { computeSessionSummary } from '../utils/report';
 const History = ({ sessions, onDeleteAll, onSelectReport, onHome }) => {
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  // Oldest -> newest for longitudinal progress chart
+  // Oldest -> newest for longitudinal progress chart (cervical/hand only;
+  // shoulder sessions get their dedicated chart below).
   const progressData = [...sessions]
+    .filter((s) => s?.module !== 'upperlimb')
     .reverse()
     .map((s, idx) => {
       const maxYaw = Math.max(
@@ -35,6 +37,24 @@ const History = ({ sessions, onDeleteAll, onSelectReport, onHome }) => {
         maxYaw: Number(maxYaw.toFixed(1)),
         maxPitch: Number(maxPitch.toFixed(1)),
         accuracy: s?.stats?.accuracy ?? 0,
+      };
+    });
+
+  // Dedicated shoulder-abduction progression (kept separate so neck/hand
+  // sessions cannot distort the upper-limb trend).
+  const upperProgress = [...sessions]
+    .filter((s) => s?.module === 'upperlimb')
+    .reverse()
+    .map((s, idx) => {
+      const maxShoulder = Math.max(
+        Math.abs(s?.rom?.min?.abduction ?? 0),
+        Math.abs(s?.rom?.max?.abduction ?? 0)
+      );
+      return {
+        label: `U#${idx + 1}`,
+        maxShoulder: Number(maxShoulder.toFixed(1)),
+        accuracy: s?.stats?.accuracy ?? 0,
+        pain: s?.painLevel ?? s?.stats?.painLevel ?? 0,
       };
     });
 
@@ -153,6 +173,60 @@ const History = ({ sessions, onDeleteAll, onSelectReport, onHome }) => {
           </section>
         )}
 
+        {/* Dedicated Shoulder & Elbow max-ROM progression */}
+        {upperProgress.length > 0 && (
+          <section className="clinical-panel rounded-2xl p-5">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <svg viewBox="0 0 24 24" className="h-5 w-5 text-teal-bright" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="4.5" r="2.2" stroke="currentColor" strokeWidth="1.7" />
+                  <path d="M12 7v6M12 9l5 3M12 9l-5 3M12 13l-4 6M12 13l4 6M17 12l3 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                </svg>
+                <h2 className="font-display text-base font-semibold text-paper">
+                  Shoulder &amp; Elbow · Max ROM Progression
+                </h2>
+              </div>
+              <span className="font-mono-tabular text-xs text-zinc-400">
+                Max shoulder abduction (°) &amp; node accuracy (%)
+              </span>
+            </div>
+            <div className="h-60 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={upperProgress} margin={{ top: 8, right: 12, left: -12, bottom: 4 }}>
+                  <CartesianGrid stroke="rgba(255,255,255,0.08)" strokeDasharray="3 3" />
+                  <XAxis dataKey="label" stroke="#71717A" tick={{ fontSize: 11 }} />
+                  <YAxis stroke="#71717A" tick={{ fontSize: 11 }} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#121216',
+                      borderColor: 'rgba(255,255,255,0.12)',
+                      borderRadius: '12px',
+                      fontSize: '12px',
+                    }}
+                  />
+                  <Legend wrapperStyle={{ fontSize: '12px' }} />
+                  <Line
+                    type="monotone"
+                    dataKey="maxShoulder"
+                    name="Max Shoulder ROM (°)"
+                    stroke="#14B8A6"
+                    strokeWidth={2.2}
+                    dot={{ r: 3.5 }}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="accuracy"
+                    name="Node Accuracy (%)"
+                    stroke="#F59E0B"
+                    strokeWidth={1.5}
+                    dot={{ r: 2.5 }}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </section>
+        )}
+
         {/* Session cards */}
         {sessions.length === 0 ? (
           <section className="clinical-panel rounded-2xl p-10 text-center">
@@ -184,10 +258,20 @@ const History = ({ sessions, onDeleteAll, onSelectReport, onHome }) => {
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-display text-base font-semibold text-paper">
+                          {session.module === 'upperlimb' && (
+                            <svg viewBox="0 0 24 24" className="mr-1.5 inline h-4 w-4 text-teal-bright" fill="none" aria-hidden="true">
+                              <circle cx="12" cy="4.5" r="2.2" stroke="currentColor" strokeWidth="1.7" />
+                              <path d="M12 7v6M12 9l5 3M12 9l-5 3M12 13l-4 6M12 13l4 6M17 12l3 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                            </svg>
+                          )}
                           {session.level?.name} ({session.level?.badge})
                         </span>
                         <span className="rounded-md border border-white/12 bg-white/5 px-2 py-0.5 font-mono-tabular text-[10px] text-zinc-300 uppercase">
-                          {session.module === 'hand' ? 'Hand' : 'Neck'}
+                          {session.module === 'hand'
+                            ? 'Hand'
+                            : session.module === 'upperlimb'
+                              ? 'Shoulder'
+                              : 'Neck'}
                         </span>
                         <span
                           className={`rounded-full border px-2 py-0.5 font-mono-tabular text-[10px] font-semibold uppercase ${
@@ -229,7 +313,11 @@ const History = ({ sessions, onDeleteAll, onSelectReport, onHome }) => {
                     </div>
                     <div>
                       <span className="block text-[10px] text-zinc-500 uppercase">
-                        {session.module === 'hand' ? 'Max Wrist' : 'Max Yaw'}
+                        {session.module === 'hand'
+                          ? 'Max Wrist'
+                          : session.module === 'upperlimb'
+                            ? 'Max Shoulder'
+                            : 'Max Yaw'}
                       </span>
                       <strong className="text-paper">{summary.maxRomYaw}°</strong>
                     </div>

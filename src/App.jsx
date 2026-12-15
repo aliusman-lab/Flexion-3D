@@ -15,6 +15,9 @@ import History from './screens/History';
 import Instructions from './screens/Instructions';
 import Landing from './screens/Landing';
 import Report from './screens/Report';
+import ArmSelection from './upperlimb/ArmSelection';
+import PainCheckIn from './upperlimb/PainCheckIn';
+import UpperLimbFlow from './upperlimb/UpperLimbFlow';
 import { matrixToHeadAngles } from './utils/angleMath';
 import { useDocumentVisible } from './utils/perf';
 import {
@@ -496,6 +499,9 @@ const App = () => {
   const [selectedModule, setSelectedModule] = useState('neck');
   const [selectedHandMode, setSelectedHandMode] = useState('pinch');
   const [selectedLevelId, setSelectedLevelId] = useState('easy');
+  const [selectedArm, setSelectedArm] = useState('right');
+  const [selectedUpperLevelId, setSelectedUpperLevelId] = useState('easy');
+  const [pendingUpperSession, setPendingUpperSession] = useState(null);
   const [debugMode, setDebugMode] = useState(false);
   const [sessions, setSessions] = useState(() => loadInitialSessions(getInitialDemoFlag()));
   const [activeReport, setActiveReport] = useState(() =>
@@ -531,9 +537,15 @@ const App = () => {
         debugMode={debugMode}
         level={selectedLevel}
         onBack={() => setScreen('landing')}
-        onContinue={() =>
-          setScreen(selectedModule === 'hand' ? 'handExercise' : 'calibration')
-        }
+        onContinue={() => {
+          if (selectedModule === 'hand') {
+            setScreen('handExercise');
+          } else if (selectedModule === 'shoulder') {
+            setScreen('upperArm');
+          } else {
+            setScreen('calibration');
+          }
+        }}
       />
     );
   } else if (screen === 'handExercise') {
@@ -545,6 +557,58 @@ const App = () => {
         onSwitchDebug={() => setDebugMode(true)}
         onCompleteSession={handleCompleteSession}
         onBack={() => setScreen('instructions')}
+      />
+    );
+  } else if (screen === 'upperArm') {
+    content = (
+      <ArmSelection
+        arm={selectedArm}
+        debugMode={debugMode}
+        onSelectArm={setSelectedArm}
+        onBack={() => setScreen('instructions')}
+        onContinue={() => setScreen('upperCalibration')}
+      />
+    );
+  } else if (
+    screen === 'upperCalibration' ||
+    screen === 'upperLevel' ||
+    screen === 'upperExercise'
+  ) {
+    content = (
+      <UpperLimbFlow
+        view={
+          screen === 'upperCalibration'
+            ? 'calibration'
+            : screen === 'upperLevel'
+              ? 'level'
+              : 'exercise'
+        }
+        arm={selectedArm}
+        levelId={selectedUpperLevelId}
+        debugMode={debugMode}
+        onSwitchDebug={() => setDebugMode(true)}
+        onSelectLevel={setSelectedUpperLevelId}
+        onBackToArm={() => setScreen('upperArm')}
+        onBackToCalibration={() => setScreen('upperCalibration')}
+        onContinueToLevels={() => setScreen('upperLevel')}
+        onStartExercise={() => setScreen('upperExercise')}
+        onSessionReady={(session) => {
+          setPendingUpperSession(session);
+          setScreen('upperPain');
+        }}
+        onExit={() => setScreen('upperLevel')}
+      />
+    );
+  } else if (screen === 'upperPain') {
+    content = (
+      <PainCheckIn
+        session={pendingUpperSession}
+        onComplete={(session) => {
+          setPendingUpperSession(null);
+          handleCompleteSession(session);
+        }}
+        onHome={() => setScreen('landing')}
+        onOpenHistory={() => setScreen('history')}
       />
     );
   } else if (screen === 'calibration' || screen === 'exercise') {
@@ -574,9 +638,23 @@ const App = () => {
     content = (
       <Report
         session={activeReport}
-        onPlayAgain={() =>
-          setScreen(activeReport?.module === 'hand' ? 'handExercise' : 'exercise')
-        }
+        onPlayAgain={() => {
+          if (activeReport?.module === 'hand') {
+            setScreen('handExercise');
+          } else if (activeReport?.module === 'upperlimb') {
+            setSelectedArm(activeReport?.arm === 'left' ? 'left' : 'right');
+            if (activeReport?.level?.id) {
+              setSelectedUpperLevelId(
+                activeReport.level.id === 'elbow' || activeReport.level.id === 'full' || activeReport.level.id === 'medium'
+                  ? activeReport.level.id
+                  : 'easy'
+              );
+            }
+            setScreen('upperCalibration');
+          } else {
+            setScreen('exercise');
+          }
+        }}
         onOpenHistory={() => setScreen('history')}
         onHome={() => setScreen('landing')}
       />
@@ -602,6 +680,8 @@ const App = () => {
         onSelectLevel={setSelectedLevelId}
         selectedHandMode={selectedHandMode}
         onSelectHandMode={setSelectedHandMode}
+        selectedUpperLevelId={selectedUpperLevelId}
+        onSelectUpperLevel={setSelectedUpperLevelId}
         debugMode={debugMode}
         onToggleDebug={() => setDebugMode((v) => !v)}
         demoMode={demoMode}
