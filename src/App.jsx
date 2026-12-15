@@ -183,8 +183,7 @@ const CalibrationView = ({
   }, [anglesSource, debugMode, trackerProps?.faceDetected]);
 
   return (
-    <div className="swiss-grid-bg relative min-h-screen bg-ink text-paper">
-      <div className="grain-overlay fixed inset-0 z-0" aria-hidden="true" />
+    <div className="relative min-h-screen bg-ink text-paper">
 
       <div className="relative z-10 mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/8 pb-4">
@@ -269,14 +268,14 @@ const CalibrationView = ({
             {(debugMode || demoMode) && qaMetrics && (
               <div className="clinical-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 font-mono-tabular text-[11px] text-zinc-300">
                 <span className="text-teal-bright uppercase">
-                  QA Dev · {qaMetrics.fps || 60} FPS · {qaMetrics.latencyMs.toFixed(1)}ms latency
+                  QA Dev / {qaMetrics.fps || 60} FPS / {qaMetrics.latencyMs.toFixed(1)}ms latency
                 </span>
                 <span className="text-zinc-400">
-                  RAW P {qaMetrics.raw.pitch.toFixed(1)}° · Y {qaMetrics.raw.yaw.toFixed(1)}° · R{' '}
+                  RAW P {qaMetrics.raw.pitch.toFixed(1)}° / Y {qaMetrics.raw.yaw.toFixed(1)}° / R{' '}
                   {qaMetrics.raw.roll.toFixed(1)}°
                 </span>
                 <span>
-                  SMOOTH P {anglesSource.pitch.toFixed(1)}° · Y {anglesSource.yaw.toFixed(1)}° · R{' '}
+                  SMOOTH P {anglesSource.pitch.toFixed(1)}° / Y {anglesSource.yaw.toFixed(1)}° / R{' '}
                   {anglesSource.roll.toFixed(1)}°
                 </span>
               </div>
@@ -308,7 +307,7 @@ const CalibrationView = ({
               className="ease-expo flex min-h-[52px] w-full cursor-pointer items-center justify-between rounded-[16px] border border-teal-bright/50 bg-teal/20 px-5 text-sm font-semibold text-teal-bright transition-colors duration-200 hover:bg-teal hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-bright"
             >
               <span className="font-display text-base">Launch Horizon Glider</span>
-              <span className="font-mono-tabular text-xs">{level.name} · {level.duration}s →</span>
+              <span className="font-mono-tabular text-xs">{level.name} / {level.duration}s →</span>
             </button>
           </aside>
         </main>

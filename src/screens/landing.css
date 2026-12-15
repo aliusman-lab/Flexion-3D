@@ -1,0 +1,135 @@
+.flex-home {
+  min-height: 100svh;
+  overflow: hidden;
+  background: radial-gradient(ellipse 54% 420px at 50% -55px, #7953cb 0%, #402581 40%, transparent 95%), #080610;
+  padding: 28px 5vw 48px;
+  position: relative;
+}
+.flex-home::before {
+  content: "";
+  position: absolute;
+  top: 145px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max(1150px, 108vw);
+  height: 970px;
+  border-radius: 50%;
+  border-top: 3px solid #f0deff;
+  background: linear-gradient(#422283, #170e32 12%, #080610 30%);
+  box-shadow: 0 -2px 9px #fff, 0 -5px 28px #ac74ff, inset 0 7px 22px #ad76ff;
+  mask-image: radial-gradient(ellipse 43% 27% at 50% 0%, black 16%, transparent 100%);
+  pointer-events: none;
+}
+.flex-home header, .flex-home main { position: relative; margin: auto; }
+.flex-home header, .flex-home button, .flex-home nav, .flex-heading,
+.flex-input, .flex-heading span, .flex-input span, .flex-detail {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.flex-home header, .flex-heading, .flex-input, .flex-detail { justify-content: space-between; }
+.flex-home header { max-width: 1230px; }
+.flex-home button {
+  cursor: pointer;
+  justify-content: center;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background .2s, box-shadow .2s, color .2s;
+}
+.flex-home button:hover { color: white; background-color: #ffffff13; }
+.flex-logo {
+  font: 700 34px/1 Kanit, sans-serif;
+  letter-spacing: -.045em;
+  transform: skewX(-11deg);
+}
+.flex-logo span { color: #b995ff; }
+.flex-home nav {
+  padding: 5px;
+  gap: 2px;
+  border-radius: 38px;
+  background: #ffffff10;
+  border: 1px solid #ffffff20;
+}
+.flex-home nav button { border-radius: 30px; padding: 0 19px; color: #e4daf5; }
+.flex-home nav small { display: none; }
+.flex-history { padding: 0 18px; border-radius: 30px; border: 1px solid #ffffff40; }
+.flex-home nav [aria-pressed=true], .flex-home .flex-start {
+  background: linear-gradient(110deg, #7133ee, #8841f9);
+  color: white;
+  box-shadow: inset 0 1px 2px #ffffff55, 0 4px 24px #722fff45;
+}
+.flex-home main { max-width: 865px; }
+.flex-hero { text-align: center; padding: 115px 0 68px; }
+.flex-hero h1 { font: 500 clamp(46px, 6vw, 84px)/1.04 Kanit, sans-serif; letter-spacing: -.037em; }
+.flex-hero p { color: #c7bed9; margin: 14px auto 26px; font-size: 16px; line-height: 1.6; }
+.flex-home .flex-start { margin: auto; padding: 0 27px; height: 54px; border-radius: 32px; font-size: 16px; gap: 20px; }
+.flex-home .flex-start:hover { box-shadow: 0 0 30px #8e52ff99; }
+.flex-setup {
+  position: relative;
+  background: linear-gradient(120deg, #110e20, #1d1239 52%, #100d20);
+  border-radius: 24px;
+  padding: 28px 34px 14px;
+  border: 1px solid #b49aea4d;
+}
+.flex-setup::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 14%;
+  width: 72%;
+  height: 5px;
+  background: linear-gradient(90deg, transparent, #9d69ff, #fff, #9d69ff, transparent);
+  filter: blur(2px) drop-shadow(0 -4px 9px #9652ff);
+}
+.flex-heading h2 { font: 500 26px/1.3 Kanit, sans-serif; }
+.flex-heading span, .flex-input, .flex-detail { font-size: 14px; color: #c7bddc; }
+.flex-options { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 12px; margin: 20px 0; }
+.flex-options button {
+  justify-content: flex-start;
+  background: #ffffff04;
+  border: 1px solid #ffffff1c;
+  padding: 18px; border-radius: 15px;
+  font: 500 19px/1.3 Kanit, sans-serif;
+}
+.flex-options [aria-pressed=true] {
+  border-color: #a279fe;
+  background: linear-gradient(115deg, #7139ed55, #48259d55);
+}
+.flex-options svg:last-child { margin-left: auto; color: #c4acff; }
+.flex-bars { display: flex; gap: 3px; align-items: end; color: #b99bff; }
+.flex-bars i { width: 4px; background: currentColor; border-radius: 2px; }
+.flex-detail { line-height: 1.65; min-height: 45px; margin-bottom: 18px; }
+.flex-detail strong { color: #d3baff; white-space: nowrap; font-weight: 600; }
+.flex-input { border-top: 1px solid #ffffff17; padding-top: 12px; }
+.flex-input b { background: #ffffff12; color: white; padding: 4px 12px; border-radius: 16px; font-weight: 500; }
+.flex-input [aria-checked=true] b { background: #7133ee; }
+@media(max-width: 990px) {
+  .flex-home header { flex-wrap: wrap; }
+  .flex-home nav { order: 3; margin: 12px auto 0; }
+  .flex-home::before { top: 215px; }
+  .flex-home nav { flex-basis: 100%; max-width: 680px; justify-content: center; }
+  .flex-home header { display: grid; grid-template-columns: 1fr auto; }
+  .flex-home nav { grid-column: 1/-1; width: 100%; }
+  .flex-options button { padding: 14px 10px; font-size: 16px; }
+}
+@media(max-width: 730px) {
+  .flex-home { padding: 18px 4vw 28px; }
+  .flex-home nav span { display: none; }
+  .flex-home nav small { display: inline; font-size: 13px; }
+  .flex-home nav button { flex: 1; padding: 0 4px; gap: 5px; }
+  .flex-home nav svg { width: 17px; }
+  .flex-home::before { width: 165vw; top: 184px; height: 450px; }
+  .flex-hero { padding: 75px 0 44px; }
+  .flex-hero h1 { font-size: clamp(32px, 9vw, 52px); }
+  .flex-hero p { font-size: 14px; margin: 12px auto 20px; }
+  .flex-setup { padding: 20px 15px 10px; }
+  .flex-heading h2 { font-size: 20px; }
+  .flex-heading span, .flex-input, .flex-input button, .flex-detail { font-size: 12px; gap: 5px; }
+  .flex-heading, .flex-input { flex-wrap: wrap; }
+  .flex-options { grid-auto-flow: row; gap: 7px; margin: 14px 0; }
+  .flex-options button { padding: 12px; }
+  .flex-detail { align-items: start; flex-direction: column; }
+  .flex-logo { font-size: 28px; }
+  .flex-history { padding: 0 12px; }
+}

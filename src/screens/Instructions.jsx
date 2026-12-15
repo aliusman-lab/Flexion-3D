@@ -137,8 +137,7 @@ const Instructions = ({ module = 'neck', debugMode, level, onBack, onContinue })
   }, []);
 
   return (
-    <div ref={rootRef} className="swiss-grid-bg relative min-h-screen bg-ink text-paper">
-      <div className="grain-overlay fixed inset-0 z-0" aria-hidden="true" />
+    <div ref={rootRef} className="relative min-h-screen bg-ink text-paper">
 
       <div className="relative z-10 mx-auto flex max-w-4xl flex-col gap-7 px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/8 pb-4">
@@ -156,14 +155,11 @@ const Instructions = ({ module = 'neck', debugMode, level, onBack, onContinue })
               : isShoulder
                 ? 'Shoulder & Elbow'
                 : `${level.name} (${level.badge})`}{' '}
-            · {debugMode ? 'Debug Mode' : 'Camera Setup'}
+            / {debugMode ? 'Debug Mode' : 'Camera Setup'}
           </span>
         </header>
 
         <div>
-          <span className="font-mono-tabular text-[11px] tracking-[0.12em] text-teal-bright uppercase">
-            Pre-Session Safety Checklist
-          </span>
           <h1 className="font-display mt-2 text-3xl font-bold tracking-tight text-paper sm:text-4xl">
             Prepare your therapy space
           </h1>

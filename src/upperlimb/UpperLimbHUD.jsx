@@ -101,10 +101,9 @@ const SafetyOverlay = ({ isUnsafe, reasons }) => {
     >
       <div className="max-w-lg rounded-[24px] border border-rose-400/50 bg-[#14070A]/95 p-8 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
         <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-rose-400/50 bg-rose-500/20">
-          <span className="h-3.5 w-3.5 animate-ping rounded-full bg-rose-400" />
         </div>
         <span className="font-mono-tabular text-xs font-semibold tracking-[0.14em] text-rose-200 uppercase">
-          Upper-Limb Safety Interlock · Nodes Paused
+          Upper-Limb Safety Interlock / Nodes Paused
         </span>
         <h2 className="font-display mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
           Move slowly - stop if you feel pain
@@ -220,10 +219,10 @@ const UpperLimbHUD = ({
           </button>
           <div className="min-w-0">
             <h1 className="font-display truncate text-sm font-bold tracking-tight text-white sm:text-base">
-              Shoulder &amp; Elbow · {level.name}
+              Shoulder &amp; Elbow / {level.name}
             </h1>
             <p className="font-mono-tabular truncate text-[10px] tracking-[0.08em] text-zinc-400 uppercase">
-              {getArmLabel(arm)} · {level.badge} · {debugMode ? 'Debug Mouse' : 'Pose Tracking'}
+              {getArmLabel(arm)} / {level.badge} / {debugMode ? 'Debug Mouse' : 'Pose Tracking'}
             </p>
           </div>
         </div>
@@ -252,7 +251,7 @@ const UpperLimbHUD = ({
           className="pointer-events-auto mx-auto w-full max-w-lg rounded-2xl border border-amber-400/45 bg-amber-950/80 px-4 py-3 text-center backdrop-blur-md"
         >
           <span className="font-mono-tabular text-[11px] font-semibold tracking-[0.1em] text-amber-200 uppercase">
-            Session paused · Pose lost
+            Session paused / Pose lost
           </span>
           <p className="mt-1 text-sm font-medium text-amber-100">
             Move back so your upper body and arm are visible
@@ -265,7 +264,7 @@ const UpperLimbHUD = ({
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <div className="flex flex-col items-center rounded-[28px] border border-teal/35 bg-ink/75 px-10 py-8 backdrop-blur-md">
             <span className="font-mono-tabular text-[11px] tracking-[0.14em] text-teal-bright uppercase">
-              Get ready · {getAngleLabel(level)}
+              Get ready / {getAngleLabel(level)}
             </span>
             <span className="font-display mt-2 text-7xl font-bold text-white tabular-nums">
               {engine.countdown > 0 ? engine.countdown : 'GO'}
@@ -278,7 +277,7 @@ const UpperLimbHUD = ({
         <div className="pointer-events-auto absolute inset-0 flex items-center justify-center bg-ink/55 p-4 backdrop-blur-[2px]">
           <div className="w-full max-w-md rounded-[24px] border border-teal/35 bg-ink/90 p-6 text-center shadow-2xl">
             <span className="font-mono-tabular text-[11px] tracking-[0.14em] text-teal-bright uppercase">
-              {getArmLabel(arm)} · {getAngleLabel(level)}
+              {getArmLabel(arm)} / {getAngleLabel(level)}
             </span>
             <h2 className="font-display mt-2 text-2xl font-bold text-white">
               Reach the glowing nodes
@@ -292,7 +291,7 @@ const UpperLimbHUD = ({
             </p>
             {debugMode && (
               <p className="mt-2 font-mono-tabular text-[11px] text-zinc-400">
-                Debug: mouse Y = shoulder abduction · mouse X = elbow flexion
+                Debug: mouse Y = shoulder abduction / mouse X = elbow flexion
               </p>
             )}
             <button
@@ -330,7 +329,7 @@ const UpperLimbHUD = ({
         <div className="pointer-events-auto absolute inset-0 flex items-center justify-center bg-ink/70 p-4">
           <div className="rounded-2xl border border-teal/35 bg-ink/90 px-6 py-4 text-center">
             <span className="font-mono-tabular text-xs tracking-[0.12em] text-teal-bright uppercase">
-              Session complete · Preparing pain check-in
+              Session complete / Preparing pain check-in
             </span>
           </div>
         </div>
@@ -347,8 +346,8 @@ const UpperLimbHUD = ({
             label={getAngleLabel(level)}
             note={
               isElbowMode
-                ? '180° = straight arm · calibrated flexion shown'
-                : 'Frontal-plane abduction · most reliable angle'
+                ? '180° = straight arm / calibrated flexion shown'
+                : 'Frontal-plane abduction / most reliable angle'
             }
           />
           <div className="mt-3 grid grid-cols-3 gap-1.5 font-mono-tabular text-center text-[10px]">
@@ -434,7 +433,7 @@ const UpperLimbHUD = ({
             </div>
           ) : (
             <div className="w-full max-w-[210px] self-end rounded-2xl border border-teal/30 bg-ink/70 px-3 py-2 text-center font-mono-tabular text-[10px] text-teal-bright">
-              DEBUG SIMULATION · MOUSE Y = ABD · X = ELBOW
+              DEBUG SIMULATION / MOUSE Y = ABD / X = ELBOW
             </div>
           )}
         </section>

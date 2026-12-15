@@ -28,9 +28,6 @@ const Loader = ({
         />
       </div>
 
-      <span className="font-mono-tabular mt-4 text-[11px] tracking-[0.14em] text-teal-bright uppercase">
-        FLEXION 3D · MediaPipe Vision
-      </span>
 
       <h3 className="font-display mt-1 text-lg font-semibold text-paper">
         {error ? 'AI engine failed to load' : message}

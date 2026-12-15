@@ -64,8 +64,7 @@ const UpperLimbCalibration = ({
   const isLoading = !debugMode && (camera.status === 'requesting' || tracker.status === 'loading');
 
   return (
-    <div className="swiss-grid-bg relative min-h-screen bg-ink text-paper">
-      <div className="grain-overlay fixed inset-0 z-0" aria-hidden="true" />
+    <div className="relative min-h-screen bg-ink text-paper">
 
       <div className="relative z-10 mx-auto flex max-w-7xl flex-col gap-6 px-4 py-5 sm:px-6 lg:px-8">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/8 pb-4">
@@ -82,7 +81,7 @@ const UpperLimbCalibration = ({
                 Upper-Limb Calibration
               </h1>
               <p className="font-mono-tabular text-[11px] tracking-[0.08em] text-zinc-400 uppercase">
-                {getArmLabel(arm)} · {debugMode ? 'Debug Mouse Simulation' : '33-Pt Pose Neutral Zeroing'}
+                {getArmLabel(arm)} / {debugMode ? 'Debug Mouse Simulation' : '33-Pt Pose Neutral Zeroing'}
               </p>
             </div>
           </div>
@@ -146,18 +145,18 @@ const UpperLimbCalibration = ({
                 landmarksRef={tracker.landmarksRef}
                 arm={arm}
                 poseDetected={tracker.poseDetected}
-                label="Upper-body pose · live"
+                label="Upper-body pose / live"
               />
             )}
 
             {!debugMode && (
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/8 bg-surface/70 px-4 py-2.5 font-mono-tabular text-[11px] text-zinc-400">
                 <span>
-                  {tracker.delegate} delegate · {tracker.fps} fps ·{' '}
+                  {tracker.delegate} delegate / {tracker.fps} fps /{' '}
                   {tracker.modelSource === 'cdn' ? 'CDN lite model' : 'local lite model'}
                 </span>
                 <span className={metrics.visibilityOk ? 'text-teal-bright' : 'text-amber-300'}>
-                  {metrics.visibilityOk ? 'Shoulder · elbow · wrist visible' : 'Waiting for full upper body'}
+                  {metrics.visibilityOk ? 'Shoulder / elbow / wrist visible' : 'Waiting for full upper body'}
                 </span>
               </div>
             )}
@@ -191,7 +190,7 @@ const UpperLimbCalibration = ({
           <aside className="flex flex-col gap-4">
             <section className="clinical-panel rounded-2xl p-5">
               <span className="font-mono-tabular text-[11px] tracking-[0.1em] text-teal-bright uppercase">
-                Step 2 of 3 · Neutral posture
+                Step 2 of 3 / Neutral posture
               </span>
               <h2 className="font-display mt-1.5 text-xl font-semibold text-white">
                 Stand straight, arm relaxed by your side
@@ -205,13 +204,13 @@ const UpperLimbCalibration = ({
                 <AngleReadout
                   label="Shoulder Abduction"
                   value={metrics.abduction}
-                  hint={`Min ${Math.round(metrics.min.abduction)}° · Max ${Math.round(metrics.max.abduction)}°`}
+                  hint={`Min ${Math.round(metrics.min.abduction)}° / Max ${Math.round(metrics.max.abduction)}°`}
                   emphasis
                 />
                 <AngleReadout
                   label="Shoulder Flexion"
                   value={metrics.flexion}
-                  hint="Lower accuracy · world depth"
+                  hint="Lower accuracy / world depth"
                 />
                 <AngleReadout
                   label="Elbow Flexion"
@@ -221,7 +220,7 @@ const UpperLimbCalibration = ({
                 <AngleReadout
                   label="Angular Velocity"
                   value={Math.abs(metrics.velocity)}
-                  hint="°/s · safety monitor"
+                  hint="°/s / safety monitor"
                 />
               </div>
 

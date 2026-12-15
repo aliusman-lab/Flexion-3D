@@ -1,16 +1,16 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-teal: #0d9488;
-  --color-teal-bright: #14b8a6;
-  --color-ink: #0a0a0a;
-  --color-surface: #121216;
-  --color-elevated: #18181d;
+  --color-teal: #7436e6;
+  --color-teal-bright: #ba99ff;
+  --color-ink: #080610;
+  --color-surface: #141024;
+  --color-elevated: #201735;
   --color-paper: #ffffff;
 
-  --font-display: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif;
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: 'Kanit', 'Montserrat', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Montserrat', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Montserrat', sans-serif;
 
   --ease-expo-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -45,7 +45,7 @@
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #0a0a0a;
+    background: #080610;
   }
   ::-webkit-scrollbar-thumb {
     background: rgba(255, 255, 255, 0.14);
@@ -69,30 +69,16 @@
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Tactile elevated surface with 1px hairline border + top-left specular catchlight */
 .clinical-panel {
-  background: linear-gradient(180deg, rgba(22, 22, 27, 0.92) 0%, rgba(10, 10, 10, 0.97) 100%);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.07);
+  background: linear-gradient(125deg, #151027, #100c1c);
+  border: 1px solid #ffffff16;
 }
-
-/* Subtle architectural Swiss hairline grid */
-.swiss-grid-bg {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 64px 64px;
-}
-
-/* Fine SVG film-grain overlay */
-.grain-overlay {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-  opacity: 0.03;
-  pointer-events: none;
-}
-
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid #d1bbff; outline-offset: 4px; }
+button.bg-teal:hover { background-color: #6730c8; }
+.text-zinc-500 { color: #aaa1bb; }
+.uppercase { text-transform: none; letter-spacing: normal; }
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -107,7 +93,7 @@
   html,
   body {
     background: #ffffff !important;
-    color: #0a0a0a !important;
+    color: #080610 !important;
   }
 
   .no-print,
@@ -119,11 +105,11 @@
     background: #ffffff !important;
     border: 1px solid #d4d4d8 !important;
     box-shadow: none !important;
-    color: #0a0a0a !important;
+    color: #080610 !important;
     break-inside: avoid;
   }
 
   .print-dark-text {
-    color: #0a0a0a !important;
+    color: #080610 !important;
   }
 }

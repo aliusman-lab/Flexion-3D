@@ -618,7 +618,7 @@ const HandExercise = ({
         />
 
         {/* Subtle grid when in Debug mode */}
-        {debugMode && <div className="swiss-grid-bg pointer-events-none absolute inset-0 opacity-75" />}
+        {debugMode && <div className="pointer-events-none absolute inset-0 opacity-75" />}
 
         {/* Top HUD bar */}
         <div className="pointer-events-none absolute top-3 right-3 left-3 z-20 flex flex-wrap items-start justify-between gap-2.5 sm:top-5 sm:right-5 sm:left-5">
@@ -632,7 +632,7 @@ const HandExercise = ({
             </button>
             <div>
               <span className="font-mono-tabular block text-[10px] text-zinc-400 uppercase">
-                Hand &amp; Wrist · {formatTimer(timeLeft)}
+                Hand &amp; Wrist / {formatTimer(timeLeft)}
               </span>
               <div className="mt-0.5 flex items-center gap-1.5">
                 <button
@@ -700,7 +700,7 @@ const HandExercise = ({
           <div className="flex flex-wrap items-center gap-2">
             <div ref={scoreBadgeRef} className="clinical-panel rounded-2xl px-4 py-2 text-right">
               <span className="font-mono-tabular block text-[10px] text-zinc-400 uppercase">
-                Score · Accuracy
+                Score / Accuracy
               </span>
               <div className="font-mono-tabular mt-0.5 flex items-baseline justify-end gap-2">
                 <span className="text-xl font-semibold text-paper">{score}</span>
@@ -760,13 +760,13 @@ const HandExercise = ({
             {(debugMode || demoMode) && (
               <div className="clinical-panel rounded-xl px-3 py-2 text-right font-mono-tabular text-[10px] text-zinc-300">
                 <span className="text-teal-bright uppercase">
-                  {debugMode ? 'Debug Mouse' : 'Demo QA'} ·{' '}
+                  {debugMode ? 'Debug Mouse' : 'Demo QA'} /{' '}
                   {debugMode ? '60 FPS' : `${tracker.fps || 30} FPS`}
                 </span>
                 <div className="text-zinc-400">
                   {debugMode
-                    ? 'Move = Cursor · Click = Pinch · Wheel/Arrows = Wrist'
-                    : `Hand ${tracker.handDetected ? 'Locked' : 'Searching'} · Wrist ${metrics.wristAngle.toFixed(1)}°`}
+                    ? 'Move = Cursor / Click = Pinch / Wheel/Arrows = Wrist'
+                    : `Hand ${tracker.handDetected ? 'Locked' : 'Searching'} / Wrist ${metrics.wristAngle.toFixed(1)}°`}
                 </div>
               </div>
             )}
@@ -778,7 +778,7 @@ const HandExercise = ({
           <div className="pointer-events-auto absolute inset-0 z-20 flex items-center justify-center p-4">
             <div className="clinical-panel flex max-w-sm flex-col items-center gap-3 rounded-2xl p-6 text-center">
               <span className="font-mono-tabular text-[11px] tracking-[0.12em] text-teal-bright uppercase">
-                {handMode === 'pinch' ? 'Pinch Catch · 60s' : 'Wrist Balance · 60s'}
+                {handMode === 'pinch' ? 'Pinch Catch / 60s' : 'Wrist Balance / 60s'}
               </span>
               <h2 className="font-display text-xl font-semibold text-paper">
                 {handMode === 'pinch'

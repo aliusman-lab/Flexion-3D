@@ -35,8 +35,7 @@ const UpperLimbLevelSelect = ({
   }, []);
 
   return (
-    <div ref={rootRef} className="swiss-grid-bg relative min-h-screen bg-ink text-paper">
-      <div className="grain-overlay fixed inset-0 z-0" aria-hidden="true" />
+    <div ref={rootRef} className="relative min-h-screen bg-ink text-paper">
 
       <div className="relative z-10 mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/8 pb-4">
@@ -49,7 +48,7 @@ const UpperLimbLevelSelect = ({
           </button>
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full border border-teal/40 bg-teal/15 px-3 py-1.5 font-mono-tabular text-[11px] text-teal-bright uppercase">
-              {getArmLabel(arm)} · Neutral zero active
+              {getArmLabel(arm)} / Neutral zero active
             </span>
             <span className="rounded-full border border-white/12 bg-surface px-3 py-1.5 font-mono-tabular text-[11px] text-zinc-300 uppercase">
               {debugMode ? 'Debug' : 'Pose'}
@@ -59,7 +58,7 @@ const UpperLimbLevelSelect = ({
 
         <div>
           <span className="font-mono-tabular text-[11px] tracking-[0.12em] text-teal-bright uppercase">
-            Step 3 of 3 · Therapy Level
+            Step 3 of 3 / Therapy Level
           </span>
           <h1 className="font-display mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
             Select shoulder &amp; elbow intensity
@@ -103,7 +102,7 @@ const UpperLimbLevelSelect = ({
                 </div>
 
                 <span className="font-mono-tabular text-[10px] tracking-[0.08em] text-teal-bright uppercase">
-                  {getAngleLabel(lvl)} · {lvl.mode === 'elbow' ? 'bend elbow' : 'side raise'}
+                  {getAngleLabel(lvl)} / {lvl.mode === 'elbow' ? 'bend elbow' : 'side raise'}
                 </span>
 
                 <p className="text-xs leading-relaxed text-zinc-400">{lvl.description}</p>

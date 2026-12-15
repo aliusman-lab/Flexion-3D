@@ -298,7 +298,7 @@ const CameraView = ({
 
           <div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-ink/85 px-3 py-1.5 font-mono-tabular text-[11px] text-zinc-400 backdrop-blur-md">
             <span>
-              {delegate} · {modelSource === 'cdn' ? 'CDN' : 'LOCAL'}
+              {delegate} / {modelSource === 'cdn' ? 'CDN' : 'LOCAL'}
             </span>
             <span className="h-3 w-px bg-white/12" />
             <span className="text-teal-bright">{fps > 0 ? `${fps} FPS` : '-- FPS'}</span>
@@ -313,7 +313,6 @@ const CameraView = ({
               aria-live="polite"
               className="inline-flex items-center gap-2.5 rounded-full border border-amber-500/35 bg-ink/90 px-4 py-2 text-xs font-medium text-amber-200 backdrop-blur-md"
             >
-              <span className="h-2 w-2 animate-pulse rounded-full bg-amber-400" />
               <span>No face detected — center your head in even lighting</span>
             </div>
           </div>

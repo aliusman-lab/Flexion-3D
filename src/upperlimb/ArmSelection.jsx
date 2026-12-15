@@ -83,8 +83,7 @@ const ArmSelection = ({ arm = 'right', onSelectArm, onBack, onContinue, debugMod
   }, []);
 
   return (
-    <div ref={rootRef} className="swiss-grid-bg relative min-h-screen bg-ink text-paper">
-      <div className="grain-overlay fixed inset-0 z-0" aria-hidden="true" />
+    <div ref={rootRef} className="relative min-h-screen bg-ink text-paper">
 
       <div className="relative z-10 mx-auto flex max-w-5xl flex-col gap-7 px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/8 pb-4">
@@ -96,13 +95,13 @@ const ArmSelection = ({ arm = 'right', onSelectArm, onBack, onContinue, debugMod
             ← Back
           </button>
           <span className="rounded-full border border-teal/40 bg-teal/15 px-3 py-1.5 font-mono-tabular text-[11px] text-teal-bright uppercase">
-            Shoulder &amp; Elbow · {debugMode ? 'Debug Mode' : 'Pose Tracking'}
+            Shoulder &amp; Elbow / {debugMode ? 'Debug Mode' : 'Pose Tracking'}
           </span>
         </header>
 
         <div>
           <span className="font-mono-tabular text-[11px] tracking-[0.12em] text-teal-bright uppercase">
-            Upper-Limb Setup · Step 1 of 3
+            Upper-Limb Setup / Step 1 of 3
           </span>
           <h1 className="font-display mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
             Which arm are we treating?

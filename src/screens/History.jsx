@@ -59,15 +59,11 @@ const History = ({ sessions, onDeleteAll, onSelectReport, onHome }) => {
     });
 
   return (
-    <div className="swiss-grid-bg relative min-h-screen bg-ink text-paper">
-      <div className="grain-overlay fixed inset-0 z-0" aria-hidden="true" />
+    <div className="relative min-h-screen bg-ink text-paper">
 
       <div className="relative z-10 mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/8 pb-4">
           <div>
-            <span className="font-mono-tabular text-[11px] tracking-[0.1em] text-teal-bright uppercase">
-              FLEXION 3D · Longitudinal Progress
-            </span>
             <h1 className="font-display mt-1 text-2xl font-bold tracking-tight text-paper sm:text-3xl">
               Session History ({sessions.length})
             </h1>
@@ -183,7 +179,7 @@ const History = ({ sessions, onDeleteAll, onSelectReport, onHome }) => {
                   <path d="M12 7v6M12 9l5 3M12 9l-5 3M12 13l-4 6M12 13l4 6M17 12l3 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
                 </svg>
                 <h2 className="font-display text-base font-semibold text-paper">
-                  Shoulder &amp; Elbow · Max ROM Progression
+                  Shoulder &amp; Elbow / Max ROM Progression
                 </h2>
               </div>
               <span className="font-mono-tabular text-xs text-zinc-400">
@@ -284,7 +280,7 @@ const History = ({ sessions, onDeleteAll, onSelectReport, onHome }) => {
                         </span>
                       </div>
                       <p className="mt-1 font-mono-tabular text-[11px] text-zinc-400">
-                        {new Date(session.date).toLocaleString()} ·{' '}
+                        {new Date(session.date).toLocaleString()} /{' '}
                         {session.debugMode ? 'Debug' : 'Webcam'}
                       </p>
                     </div>

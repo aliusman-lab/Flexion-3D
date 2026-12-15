@@ -59,21 +59,20 @@ const PainCheckIn = ({ session, onComplete, onHome, onOpenHistory }) => {
   };
 
   return (
-    <div className="swiss-grid-bg relative min-h-screen bg-ink text-paper">
-      <div className="grain-overlay fixed inset-0 z-0" aria-hidden="true" />
+    <div className="relative min-h-screen bg-ink text-paper">
 
       <div className="relative z-10 mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/8 pb-4">
           <div>
             <span className="font-mono-tabular text-[11px] tracking-[0.1em] text-teal-bright uppercase">
-              Shoulder &amp; Elbow · Post-Session Check-In
+              Shoulder &amp; Elbow / Post-Session Check-In
             </span>
             <h1 className="font-display mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
               How did that feel?
             </h1>
           </div>
           <span className="rounded-full border border-teal/40 bg-teal/15 px-3 py-1.5 font-mono-tabular text-[11px] text-teal-bright uppercase">
-            {level?.name} · {session.arm === 'left' ? 'Left arm' : 'Right arm'}
+            {level?.name} / {session.arm === 'left' ? 'Left arm' : 'Right arm'}
           </span>
         </header>
 
@@ -133,9 +132,9 @@ const PainCheckIn = ({ session, onComplete, onHome, onOpenHistory }) => {
             className="mt-5 h-3 w-full cursor-pointer accent-teal"
           />
           <div className="mt-1 flex justify-between font-mono-tabular text-[10px] text-zinc-500">
-            <span>0 · No pain</span>
-            <span>5 · Moderate</span>
-            <span>10 · Worst imaginable</span>
+            <span>0 / No pain</span>
+            <span>5 / Moderate</span>
+            <span>10 / Worst imaginable</span>
           </div>
 
           <div className="mt-4 rounded-xl border border-white/8 bg-ink/80 px-4 py-3 text-sm">

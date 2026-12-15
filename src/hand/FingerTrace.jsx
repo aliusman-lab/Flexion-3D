@@ -354,7 +354,7 @@ export default function FingerTrace({
                 setFinger(0);
                 onSwitchDebug();
               }}>Switch to Debug</button>
-            </> : <p>Debug mode · Move the pointer and hold it over the ball.</p>}
+            </> : <p>Debug mode / Move the pointer and hold it over the ball.</p>}
             {phase === 'neutral' && <>
               {!debugMode && <p>Hold your hand open and relaxed, palm facing the camera.</p>}
               <button className={button} disabled={!debugMode && !tracker.handDetected} onClick={capture}>
@@ -371,9 +371,9 @@ export default function FingerTrace({
                 }
               }}>{debugMode ? 'Start finger' : 'Start 5-second range calibration'}</button>
             </>}
-            {phase === 'range' && <p>Move this finger as far as comfortable in all directions · {view.seconds} s</p>}
+            {phase === 'range' && <p>Move this finger as far as comfortable in all directions / {view.seconds} s</p>}
             {phase === 'playing' && <>
-              <p>{view.catches}/{maxCatches} catches · {view.seconds} s · {points} points</p>
+              <p>{view.catches}/{maxCatches} catches / {view.seconds} s / {points} points</p>
               {view.assisted && <p>Assisted target</p>}
             </>}
             {phase !== 'neutral' && <button className={button} onClick={() => advance(game.current)}>Skip finger</button>}

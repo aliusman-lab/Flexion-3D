@@ -90,7 +90,7 @@ const Report = ({ session, onPlayAgain, onOpenHistory, onHome }) => {
     return (
       <main className="mx-auto flex min-h-screen max-w-5xl flex-col gap-5 p-6 text-paper">
         <h1 className="text-2xl font-bold">Finger Trace summary</h1>
-        <p>{session.stats.totalReps} catches · {session.stats.accuracy}% accuracy · {targetScore} points</p>
+        <p>{session.stats.totalReps} catches / {session.stats.accuracy}% accuracy / {targetScore} points</p>
         <section className="clinical-panel overflow-x-auto rounded-2xl p-4">
           <FingerResults rows={session.stats.fingers} />
         </section>
@@ -115,19 +115,19 @@ const Report = ({ session, onPlayAgain, onOpenHistory, onHome }) => {
   const romRows = isUpper
     ? [
         {
-          label: 'Shoulder Abduction (side raise · most reliable)',
+          label: 'Shoulder Abduction (side raise / most reliable)',
           min: formatAngle(rom?.min?.abduction ?? 0, 1),
           max: formatAngle(rom?.max?.abduction ?? 0, 1),
           span: `${((rom?.max?.abduction ?? 0) - (rom?.min?.abduction ?? 0)).toFixed(1)}°`,
         },
         {
-          label: 'Shoulder Flexion (forward raise · lower accuracy)',
+          label: 'Shoulder Flexion (forward raise / lower accuracy)',
           min: formatAngle(rom?.min?.flexion ?? 0, 1),
           max: formatAngle(rom?.max?.flexion ?? 0, 1),
           span: `${((rom?.max?.flexion ?? 0) - (rom?.min?.flexion ?? 0)).toFixed(1)}°`,
         },
         {
-          label: 'Elbow Flexion (0° straight · calibrated)',
+          label: 'Elbow Flexion (0° straight / calibrated)',
           min: formatAngle(rom?.min?.elbowFlexion ?? 0, 1),
           max: formatAngle(rom?.max?.elbowFlexion ?? 0, 1),
           span: `${((rom?.max?.elbowFlexion ?? 0) - (rom?.min?.elbowFlexion ?? 0)).toFixed(1)}°`,
@@ -173,25 +173,16 @@ const Report = ({ session, onPlayAgain, onOpenHistory, onHome }) => {
       ];
 
   return (
-    <div ref={rootRef} className="swiss-grid-bg relative min-h-screen bg-ink text-paper">
-      <div className="grain-overlay fixed inset-0 z-0" aria-hidden="true" />
+    <div ref={rootRef} className="relative min-h-screen bg-ink text-paper">
 
       <div className="relative z-10 mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/8 pb-4">
           <div>
-            <span className="font-mono-tabular text-[11px] tracking-[0.1em] text-teal-bright uppercase">
-              FLEXION 3D ·{' '}
-              {isHand
-                ? 'Hand & Wrist Report'
-                : isUpper
-                  ? 'Shoulder & Elbow Report'
-                  : 'Cervical Post-Session Report'}
-            </span>
             <h1 className="print-dark-text font-display mt-1 text-2xl font-bold tracking-tight text-paper sm:text-3xl">
               {level?.name} ({level?.badge}) Summary
             </h1>
             <p className="mt-0.5 font-mono-tabular text-xs text-zinc-400">
-              {new Date(session.date).toLocaleString()} ·{' '}
+              {new Date(session.date).toLocaleString()} /{' '}
               {session.debugMode
                 ? 'Debug Mouse Simulation'
                 : isUpper
@@ -200,7 +191,7 @@ const Report = ({ session, onPlayAgain, onOpenHistory, onHome }) => {
                     ? '21-Pt Hand Tracking'
                     : '468-Pt Camera Tracking'}
               {isUpper && session.arm
-                ? ` · ${session.arm === 'left' ? 'Left arm' : 'Right arm'}`
+                ? ` / ${session.arm === 'left' ? 'Left arm' : 'Right arm'}`
                 : ''}
             </p>
           </div>
@@ -282,7 +273,7 @@ const Report = ({ session, onPlayAgain, onOpenHistory, onHome }) => {
               {isHand
                 ? `${stats?.ringsHit ?? 0} hits`
                 : isUpper
-                  ? `${stats?.nodesDone ?? 0} / ${level?.nodeCount ?? 0} nodes · ${stats?.nodesMissed ?? 0} missed`
+                  ? `${stats?.nodesDone ?? 0} / ${level?.nodeCount ?? 0} nodes / ${stats?.nodesMissed ?? 0} missed`
                   : `${stats?.ringsHit ?? 0} hit / ${(stats?.ringsHit ?? 0) + (stats?.ringsMissed ?? 0)} total`}
             </span>
           </div>
@@ -299,7 +290,7 @@ const Report = ({ session, onPlayAgain, onOpenHistory, onHome }) => {
                 ? 'Completed open → close → open'
                 : isUpper
                   ? 'Neutral → target → neutral'
-                  : `Left ${stats?.leftReps ?? 0} · Right ${stats?.rightReps ?? 0}`}
+                  : `Left ${stats?.leftReps ?? 0} / Right ${stats?.rightReps ?? 0}`}
             </span>
           </div>
 
@@ -345,7 +336,7 @@ const Report = ({ session, onPlayAgain, onOpenHistory, onHome }) => {
                 ? 'Max radial / ulnar tilt'
                 : isUpper
                   ? 'Self-reported post-session check-in'
-                  : '|Yaw|>70° · |Pitch|>50° · |Roll|>45°'}
+                  : '|Yaw|>70° / |Pitch|>50° / |Roll|>45°'}
             </span>
           </div>
 

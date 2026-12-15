@@ -173,7 +173,7 @@ const GameHUD = ({
             className="clinical-panel rounded-2xl px-3.5 py-2 text-right sm:px-4 sm:py-2.5"
           >
             <span className="font-mono-tabular block text-[10px] tracking-[0.1em] text-zinc-400 uppercase">
-              Score · Accuracy
+              Score / Accuracy
             </span>
             <div className="font-mono-tabular mt-0.5 flex items-baseline justify-end gap-2">
               <span className="text-lg font-semibold text-paper sm:text-xl">{score}</span>
@@ -194,7 +194,7 @@ const GameHUD = ({
             <div className="font-mono-tabular mt-0.5 flex items-baseline justify-end gap-2">
               <span className="text-lg font-semibold text-teal-bright sm:text-xl">{totalReps}</span>
               <span className="text-[11px] text-zinc-400">
-                L {leftReps} · R {rightReps}
+                L {leftReps} / R {rightReps}
               </span>
             </div>
           </div>
@@ -245,14 +245,14 @@ const GameHUD = ({
           {(debugMode || demoMode) && qaMetrics && (
             <div className="clinical-panel rounded-xl px-3 py-2 text-right font-mono-tabular text-[10px] text-zinc-300">
               <div className="text-teal-bright uppercase">
-                QA · {qaMetrics.fps || 60} FPS · {qaMetrics.latencyMs.toFixed(1)}ms
+                QA / {qaMetrics.fps || 60} FPS / {qaMetrics.latencyMs.toFixed(1)}ms
               </div>
               <div className="mt-0.5 text-zinc-400">
-                RAW P {qaMetrics.raw.pitch.toFixed(1)}° · Y {qaMetrics.raw.yaw.toFixed(1)}° · R{' '}
+                RAW P {qaMetrics.raw.pitch.toFixed(1)}° / Y {qaMetrics.raw.yaw.toFixed(1)}° / R{' '}
                 {qaMetrics.raw.roll.toFixed(1)}°
               </div>
               <div>
-                SMOOTH P {angles.pitch.toFixed(1)}° · Y {angles.yaw.toFixed(1)}° · R{' '}
+                SMOOTH P {angles.pitch.toFixed(1)}° / Y {angles.yaw.toFixed(1)}° / R{' '}
                 {angles.roll.toFixed(1)}°
               </div>
             </div>
@@ -261,10 +261,10 @@ const GameHUD = ({
           {debugMode ? (
             <div className="clinical-panel rounded-2xl px-3.5 py-2.5 text-right">
               <span className="font-mono-tabular block text-[10px] tracking-[0.1em] text-teal-bright uppercase">
-                Debug Mouse · Space Pause · Esc End
+                Debug Mouse / Space Pause / Esc End
               </span>
               <p className="mt-0.5 font-mono-tabular text-[11px] text-zinc-300">
-                Yaw {angles.yaw.toFixed(0)}° · Pitch {angles.pitch.toFixed(0)}° · Shift+X Roll{' '}
+                Yaw {angles.yaw.toFixed(0)}° / Pitch {angles.pitch.toFixed(0)}° / Shift+X Roll{' '}
                 {angles.roll.toFixed(0)}°
               </p>
             </div>
