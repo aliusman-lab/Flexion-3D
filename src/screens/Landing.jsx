@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { useLayoutEffect, useRef } from 'react';
 import { LEVEL_LIST } from '../game/levels';
+import { UPPER_LIMB_LEVEL_LIST } from '../upperlimb/upperLimbLevels';
 
 const MODULES = [
   {
@@ -21,9 +22,8 @@ const MODULES = [
     id: 'shoulder',
     title: 'Shoulder & Elbow',
     subtitle: '33-pt upper-limb pose tracking · Spatial reach nodes',
-    status: 'Coming soon',
-    badge: 'Future work',
-    active: false,
+    status: 'Active',
+    active: true,
   },
 ];
 
@@ -54,6 +54,8 @@ const Landing = ({
   onSelectLevel,
   selectedHandMode,
   onSelectHandMode,
+  selectedUpperLevelId,
+  onSelectUpperLevel,
   debugMode,
   onToggleDebug,
   demoMode,
@@ -160,8 +162,9 @@ const Landing = ({
                 AI-Powered Touchless 3D Neuro-Rehabilitation &amp; Physiotherapy Suite
               </p>
               <p className="mt-3 max-w-[60ch] text-sm leading-relaxed text-zinc-400 sm:text-base">
-                Choose a rehabilitation module below. Perform guided cervical mobility or
-                hand &amp; wrist dexterity exercises and export clinical Range of Motion reports.
+                Choose a rehabilitation module below. Perform guided cervical mobility, hand
+                &amp; wrist dexterity, or shoulder &amp; elbow range exercises and export
+                clinical Range of Motion reports.
               </p>
             </div>
 
@@ -241,7 +244,9 @@ const Landing = ({
                 <p className="mt-1 text-xs leading-relaxed text-zinc-400">
                   {selectedModule === 'hand'
                     ? 'Simulate hand cursor (move), pinch (click), and wrist tilt (mouse wheel).'
-                    : 'Simulate head pitch, yaw, and roll with your mouse when no webcam is connected.'}
+                    : selectedModule === 'shoulder'
+                      ? 'Simulate shoulder abduction (mouse Y) and elbow flexion (mouse X) when no webcam is connected.'
+                      : 'Simulate head pitch, yaw, and roll with your mouse when no webcam is connected.'}
                 </p>
               </div>
 
@@ -276,12 +281,16 @@ const Landing = ({
               <span className="font-mono-tabular text-[11px] tracking-[0.12em] text-zinc-400 uppercase">
                 {selectedModule === 'hand'
                   ? 'Hand & Wrist · Exercise Mode'
-                  : 'Neck Module · Target Corridor'}
+                  : selectedModule === 'shoulder'
+                    ? 'Shoulder & Elbow · Therapy Level'
+                    : 'Neck Module · Target Corridor'}
               </span>
               <h2 className="font-display mt-1 text-xl font-semibold text-paper">
                 {selectedModule === 'hand'
                   ? 'Select Hand Therapy Mode'
-                  : 'Select Difficulty Level'}
+                  : selectedModule === 'shoulder'
+                    ? 'Select Shoulder & Elbow Level'
+                    : 'Select Difficulty Level'}
               </h2>
             </div>
 
@@ -319,6 +328,50 @@ const Landing = ({
                       </p>
                       <div className="mt-1 font-mono-tabular text-[11px] text-zinc-500">
                         {mode.duration}s session · 21-pt skeleton tracking
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : selectedModule === 'shoulder' ? (
+              <div className="flex flex-col gap-2.5">
+                {UPPER_LIMB_LEVEL_LIST.map((lvl) => {
+                  const selected = lvl.id === selectedUpperLevelId;
+                  return (
+                    <button
+                      key={lvl.id}
+                      type="button"
+                      onClick={() => onSelectUpperLevel(lvl.id)}
+                      className={`ease-expo flex min-h-[44px] cursor-pointer flex-col gap-1.5 rounded-[14px] border p-4 text-left transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-bright ${
+                        selected
+                          ? 'border-teal-bright/70 bg-teal/15'
+                          : 'border-white/8 bg-ink/85 hover:border-white/20'
+                      }`}
+                    >
+                      <div className="flex w-full items-center justify-between gap-2">
+                        <span className="font-display text-base font-semibold text-paper">
+                          {lvl.name}
+                        </span>
+                        <span
+                          className={`rounded-md border px-2 py-0.5 font-mono-tabular text-xs font-semibold ${
+                            selected
+                              ? 'border-teal-bright/50 bg-teal/25 text-teal-bright'
+                              : 'border-white/10 bg-white/5 text-zinc-300'
+                          }`}
+                        >
+                          {lvl.badge}
+                        </span>
+                      </div>
+                      <span className="font-mono-tabular text-[10px] tracking-[0.08em] text-teal-bright uppercase">
+                        {lvl.mode === 'elbow' ? 'Elbow Flexion' : 'Shoulder Abduction'}
+                      </span>
+                      <p className="text-xs leading-relaxed text-zinc-400">
+                        {lvl.description}
+                      </p>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono-tabular text-[11px] text-zinc-500">
+                        <span>{lvl.nodeCount} nodes</span>
+                        <span>{lvl.holdSec}s hold</span>
+                        <span>{lvl.duration}s timer</span>
                       </div>
                     </button>
                   );
@@ -375,7 +428,9 @@ const Landing = ({
               <span className="font-display text-base">
                 {selectedModule === 'hand'
                   ? 'Start Hand & Wrist Session'
-                  : 'Start Cervical Session'}
+                  : selectedModule === 'shoulder'
+                    ? 'Start Shoulder & Elbow Session'
+                    : 'Start Cervical Session'}
               </span>
               <span className="font-mono-tabular text-xs text-paper/95">→</span>
             </button>

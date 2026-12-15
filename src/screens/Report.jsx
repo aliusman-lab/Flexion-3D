@@ -23,6 +23,7 @@ const Report = ({ session, onPlayAgain, onOpenHistory, onHome }) => {
 
   const targetScore = session?.stats?.score ?? 0;
   const isHand = session?.module === 'hand';
+  const isUpper = session?.module === 'upperlimb';
 
   useLayoutEffect(() => {
     if (!session || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -92,7 +93,28 @@ const Report = ({ session, onPlayAgain, onOpenHistory, onHome }) => {
       ? samples.filter((_, i) => i % Math.ceil(samples.length / 240) === 0)
       : samples;
 
-  const romRows = isHand
+  const romRows = isUpper
+    ? [
+        {
+          label: 'Shoulder Abduction (side raise · most reliable)',
+          min: formatAngle(rom?.min?.abduction ?? 0, 1),
+          max: formatAngle(rom?.max?.abduction ?? 0, 1),
+          span: `${((rom?.max?.abduction ?? 0) - (rom?.min?.abduction ?? 0)).toFixed(1)}°`,
+        },
+        {
+          label: 'Shoulder Flexion (forward raise · lower accuracy)',
+          min: formatAngle(rom?.min?.flexion ?? 0, 1),
+          max: formatAngle(rom?.max?.flexion ?? 0, 1),
+          span: `${((rom?.max?.flexion ?? 0) - (rom?.min?.flexion ?? 0)).toFixed(1)}°`,
+        },
+        {
+          label: 'Elbow Flexion (0° straight · calibrated)',
+          min: formatAngle(rom?.min?.elbowFlexion ?? 0, 1),
+          max: formatAngle(rom?.max?.elbowFlexion ?? 0, 1),
+          span: `${((rom?.max?.elbowFlexion ?? 0) - (rom?.min?.elbowFlexion ?? 0)).toFixed(1)}°`,
+        },
+      ]
+    : isHand
     ? [
         {
           label: 'Wrist Radial / Ulnar Deviation',
@@ -139,7 +161,12 @@ const Report = ({ session, onPlayAgain, onOpenHistory, onHome }) => {
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/8 pb-4">
           <div>
             <span className="font-mono-tabular text-[11px] tracking-[0.1em] text-teal-bright uppercase">
-              FLEXION 3D · {isHand ? 'Hand & Wrist Report' : 'Cervical Post-Session Report'}
+              FLEXION 3D ·{' '}
+              {isHand
+                ? 'Hand & Wrist Report'
+                : isUpper
+                  ? 'Shoulder & Elbow Report'
+                  : 'Cervical Post-Session Report'}
             </span>
             <h1 className="print-dark-text font-display mt-1 text-2xl font-bold tracking-tight text-paper sm:text-3xl">
               {level?.name} ({level?.badge}) Summary
@@ -148,9 +175,14 @@ const Report = ({ session, onPlayAgain, onOpenHistory, onHome }) => {
               {new Date(session.date).toLocaleString()} ·{' '}
               {session.debugMode
                 ? 'Debug Mouse Simulation'
-                : isHand
-                  ? '21-Pt Hand Tracking'
-                  : '468-Pt Camera Tracking'}
+                : isUpper
+                  ? '33-Pt Pose Tracking'
+                  : isHand
+                    ? '21-Pt Hand Tracking'
+                    : '468-Pt Camera Tracking'}
+              {isUpper && session.arm
+                ? ` · ${session.arm === 'left' ? 'Left arm' : 'Right arm'}`
+                : ''}
             </p>
           </div>
 
@@ -217,10 +249,12 @@ const Report = ({ session, onPlayAgain, onOpenHistory, onHome }) => {
           </div>
         </section>
 
-        <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <section
+          className={`grid grid-cols-2 gap-4 ${isUpper ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}
+        >
           <div data-report-card className="clinical-panel rounded-2xl p-4">
             <span className="font-mono-tabular text-[11px] text-zinc-400 uppercase">
-              {isHand ? 'Accuracy' : 'Ring Accuracy'}
+              {isHand ? 'Accuracy' : isUpper ? 'Node Accuracy' : 'Ring Accuracy'}
             </span>
             <div className="font-mono-tabular mt-1 text-3xl font-semibold text-teal-bright">
               {stats?.accuracy ?? 0}%
@@ -228,13 +262,15 @@ const Report = ({ session, onPlayAgain, onOpenHistory, onHome }) => {
             <span className="font-mono-tabular text-xs text-zinc-400">
               {isHand
                 ? `${stats?.ringsHit ?? 0} hits`
-                : `${stats?.ringsHit ?? 0} hit / ${(stats?.ringsHit ?? 0) + (stats?.ringsMissed ?? 0)} total`}
+                : isUpper
+                  ? `${stats?.nodesDone ?? 0} / ${level?.nodeCount ?? 0} nodes · ${stats?.nodesMissed ?? 0} missed`
+                  : `${stats?.ringsHit ?? 0} hit / ${(stats?.ringsHit ?? 0) + (stats?.ringsMissed ?? 0)} total`}
             </span>
           </div>
 
           <div data-report-card className="clinical-panel rounded-2xl p-4">
             <span className="font-mono-tabular text-[11px] text-zinc-400 uppercase">
-              {isHand ? 'Pinch Reps' : 'Total Reps'}
+              {isHand ? 'Pinch Reps' : isUpper ? 'Shoulder Reps' : 'Total Reps'}
             </span>
             <div className="font-mono-tabular mt-1 text-3xl font-semibold text-paper">
               {stats?.totalReps ?? 0}
@@ -242,7 +278,9 @@ const Report = ({ session, onPlayAgain, onOpenHistory, onHome }) => {
             <span className="font-mono-tabular text-xs text-zinc-400">
               {isHand
                 ? 'Completed open → close → open'
-                : `Left ${stats?.leftReps ?? 0} · Right ${stats?.rightReps ?? 0}`}
+                : isUpper
+                  ? 'Neutral → target → neutral'
+                  : `Left ${stats?.leftReps ?? 0} · Right ${stats?.rightReps ?? 0}`}
             </span>
           </div>
 
@@ -260,25 +298,55 @@ const Report = ({ session, onPlayAgain, onOpenHistory, onHome }) => {
 
           <div data-report-card className="clinical-panel rounded-2xl p-4">
             <span className="font-mono-tabular text-[11px] text-zinc-400 uppercase">
-              {isHand ? 'Peak Wrist Dev' : 'Safety Alerts'}
+              {isHand ? 'Peak Wrist Dev' : isUpper ? 'Pain Level' : 'Safety Alerts'}
             </span>
             <div
               className={`font-mono-tabular mt-1 text-3xl font-semibold ${
                 isHand
                   ? 'text-teal-bright'
-                  : (stats?.safetyAlerts ?? 0) > 0
-                    ? 'text-rose-400'
-                    : 'text-emerald-400'
+                  : isUpper
+                    ? (session?.painLevel ?? stats?.painLevel ?? 0) >= 7
+                      ? 'text-rose-400'
+                      : (session?.painLevel ?? stats?.painLevel ?? 0) > 3
+                        ? 'text-amber-300'
+                        : 'text-emerald-400'
+                    : (stats?.safetyAlerts ?? 0) > 0
+                      ? 'text-rose-400'
+                      : 'text-emerald-400'
               }`}
             >
-              {isHand ? `${summary.maxRomYaw}°` : stats?.safetyAlerts ?? 0}
+              {isHand
+                ? `${summary.maxRomYaw}°`
+                : isUpper
+                  ? `${session?.painLevel ?? stats?.painLevel ?? 0}/10`
+                  : stats?.safetyAlerts ?? 0}
             </div>
             <span className="font-mono-tabular text-xs text-zinc-400">
               {isHand
                 ? 'Max radial / ulnar tilt'
-                : '|Yaw|>70° · |Pitch|>50° · |Roll|>45°'}
+                : isUpper
+                  ? 'Self-reported post-session check-in'
+                  : '|Yaw|>70° · |Pitch|>50° · |Roll|>45°'}
             </span>
           </div>
+
+          {isUpper && (
+            <div data-report-card className="clinical-panel rounded-2xl p-4">
+              <span className="font-mono-tabular text-[11px] text-zinc-400 uppercase">
+                Safety Alerts
+              </span>
+              <div
+                className={`font-mono-tabular mt-1 text-3xl font-semibold ${
+                  (stats?.safetyAlerts ?? 0) > 0 ? 'text-rose-400' : 'text-emerald-400'
+                }`}
+              >
+                {stats?.safetyAlerts ?? 0}
+              </div>
+              <span className="font-mono-tabular text-xs text-zinc-400">
+                |Shoulder|&gt;160° or speed &gt;260°/s
+              </span>
+            </div>
+          )}
         </section>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.6fr]">
@@ -330,7 +398,11 @@ const Report = ({ session, onPlayAgain, onOpenHistory, onHome }) => {
           <section data-report-card className="clinical-panel flex flex-col gap-3 rounded-2xl p-5">
             <div className="flex items-center justify-between gap-2">
               <h3 className="print-dark-text font-display text-base font-semibold text-paper">
-                {isHand ? 'Wrist & Pinch Kinematics (~10Hz)' : 'Cervical Angle vs. Time (~10Hz)'}
+                {isHand
+                  ? 'Wrist & Pinch Kinematics (~10Hz)'
+                  : isUpper
+                    ? 'Upper-Limb Angle vs. Time (~10Hz)'
+                    : 'Cervical Angle vs. Time (~10Hz)'}
               </h3>
               <span className="font-mono-tabular text-[11px] text-zinc-400">
                 {samples.length} samples
@@ -361,7 +433,13 @@ const Report = ({ session, onPlayAgain, onOpenHistory, onHome }) => {
                     <Line
                       type="monotone"
                       dataKey="yaw"
-                      name={isHand ? 'Wrist Deviation (°)' : 'Yaw (°)'}
+                      name={
+                        isHand
+                          ? 'Wrist Deviation (°)'
+                          : isUpper
+                            ? 'Shoulder Abduction (°)'
+                            : 'Yaw (°)'
+                      }
                       stroke="#14B8A6"
                       strokeWidth={2}
                       dot={false}
@@ -370,7 +448,13 @@ const Report = ({ session, onPlayAgain, onOpenHistory, onHome }) => {
                     <Line
                       type="monotone"
                       dataKey="pitch"
-                      name={isHand ? 'Pinch Closure (%)' : 'Pitch (°)'}
+                      name={
+                        isHand
+                          ? 'Pinch Closure (%)'
+                          : isUpper
+                            ? 'Shoulder Flexion (°)'
+                            : 'Pitch (°)'
+                      }
                       stroke="#FFFFFF"
                       strokeWidth={1.75}
                       dot={false}
@@ -379,7 +463,13 @@ const Report = ({ session, onPlayAgain, onOpenHistory, onHome }) => {
                     <Line
                       type="monotone"
                       dataKey="roll"
-                      name={isHand ? 'Index Curl (%)' : 'Roll (°)'}
+                      name={
+                        isHand
+                          ? 'Index Curl (%)'
+                          : isUpper
+                            ? 'Elbow Flexion (°)'
+                            : 'Roll (°)'
+                      }
                       stroke="#F59E0B"
                       strokeWidth={1.5}
                       dot={false}
